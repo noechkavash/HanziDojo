@@ -15,7 +15,6 @@ import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeAn
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeConfigurationCardsSelectorState
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.VocabPracticeScreenContract.ScreenState
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.MutableVocabReviewState
-import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.SelectedReadingAnswer
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabPracticeConfiguration
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabPracticeQueueState
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabPracticeReviewState
@@ -67,6 +66,11 @@ class VocabPracticeViewModel(
                     showKanaReading = mutableStateOf(
                         practicePreferences.vocabWritingShowKanaReading.get()
                     )
+                ),
+                wordQuiz = VocabPracticeConfiguration.WordQuiz(
+                    draw = mutableStateOf(practicePreferences.vocabQuizDraw.get()),
+                    pinyin = mutableStateOf(practicePreferences.vocabQuizPinyin.get()),
+                    characters = mutableStateOf(practicePreferences.vocabQuizCharacters.get())
                 )
             )
         }
@@ -83,6 +87,9 @@ class VocabPracticeViewModel(
                 vocabReadingPickerShowMeaning.set(configurationState.readingPicker.showMeaning.value)
                 vocabFlashcardMeaningInFront.set(configurationState.flashcard.translationInFront.value)
                 vocabWritingShowKanaReading.set(configurationState.writing.showKanaReading.value)
+                vocabQuizDraw.set(configurationState.wordQuiz.draw.value)
+                vocabQuizPinyin.set(configurationState.wordQuiz.pinyin.value)
+                vocabQuizCharacters.set(configurationState.wordQuiz.characters.value)
             }
 
             practiceQueue.initialize(
@@ -104,12 +111,9 @@ class VocabPracticeViewModel(
         currentState.showAnswer.value = true
     }
 
-    override fun submitReadingPickerAnswer(answer: String) {
+    override fun submitReadingPickerAnswer(blankIndex: Int, answer: String) {
         val currentState = _reviewState.value.state as MutableVocabReviewState.Reading
-        currentState.apply {
-            displayReading.value = currentState.revealedReading
-            selectedAnswer.value = SelectedReadingAnswer(answer, currentState.correctAnswer)
-        }
+        currentState.select(blankIndex, answer)
     }
 
     override fun next(answer: PracticeAnswer) {

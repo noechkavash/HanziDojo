@@ -9,42 +9,17 @@ data class AssetLocation(
 
 object AppAssets {
 
-    const val AppDataDatabaseVersion = 15
-    const val AppDataAssetFileName = "kanji-dojo-data-base-v$AppDataDatabaseVersion.sql"
+    // Must match PRAGMA user_version written by tools/build_db.py (DB_VERSION)
+    const val AppDataDatabaseVersion = 101
+    const val AppDataAssetFileName = "hanzi-dojo-data-v$AppDataDatabaseVersion.sqlite"
 
-    val kanaVoiceOpus = Asset(
-        fileName = "ja-JP-Neural2-B.opus",
-        url = "https://github.com/syt0r/Kanji-Dojo-Data/releases/download/voice-v1/ja-JP-Neural2-B.opus"
-    )
-
-    val kanaVoiceWav = Asset(
-        fileName = "ja-JP-Neural2-B.wav",
-        url = "https://github.com/syt0r/Kanji-Dojo-Data/releases/download/voice-v1/ja-JP-Neural2-B.wav"
-    )
-
+    // Assets are bundled in the repository (no download step)
     val CommonAssetsLocation = AssetLocation(
         expectedAssets = listOf(
-            Asset(
-                fileName = AppDataAssetFileName,
-                url = "https://github.com/syt0r/Kanji-Dojo-Data/releases/download/v15.0/kanji-dojo-data-base-v15.sql"
-            ),
-            Asset(
-                fileName = "text_analysis_preview.json",
-                url = null
-            )
+            Asset(fileName = AppDataAssetFileName, url = null)
         )
     )
 
-    val AndroidAssetsLocation = AssetLocation(
-        expectedAssets = listOf(kanaVoiceOpus)
-    )
-
-    val DesktopAssetsLocation = AssetLocation(
-        expectedAssets = listOf(kanaVoiceWav)
-    )
-
-    val IosAssetsLocation = AssetLocation(
-        expectedAssets = listOf(kanaVoiceWav)
-    )
+    val AndroidAssetsLocation = AssetLocation(expectedAssets = emptyList())
 
 }

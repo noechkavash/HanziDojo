@@ -69,8 +69,7 @@ val letterPracticeScreenModule = module {
             getQueueDataUseCase = get { it },
             practiceQueue = get(named<LetterPracticeScreenContract>()) { it },
             getReviewStateUseCase = get { it },
-            analyticsManager = get(),
-            kanaTtsManager = get()
+            analyticsManager = get()
         )
     }
 

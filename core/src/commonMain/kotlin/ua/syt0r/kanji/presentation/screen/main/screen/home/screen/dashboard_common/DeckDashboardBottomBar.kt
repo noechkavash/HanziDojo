@@ -58,6 +58,8 @@ fun <T : ScreenPracticeType> AnimatedContentScope.DeckDashboardBottomBar(
         centralContent = {
             var dropdownExpanded by remember { mutableStateOf(false) }
             val item = selectedItem.value
+            val vocabType = item.practiceType as? ScreenVocabPracticeType
+            val quiz = if (vocabType != null) rememberVocabQuizSelection() else null
             Box {
                 Row(
                     modifier = Modifier
@@ -67,9 +69,15 @@ fun <T : ScreenPracticeType> AnimatedContentScope.DeckDashboardBottomBar(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     val practiceTypeLabel = resolveString(item.practiceType.titleResolver)
+                    // vocab: also show which quiz types are ticked, e.g. "Writing / Choosing · Draw + Pinyin"
+                    val labelWithQuiz = when {
+                        vocabType != null && vocabType != ScreenVocabPracticeType.Flashcard && quiz != null ->
+                            "$practiceTypeLabel · ${quiz.summary}"
+                        else -> practiceTypeLabel
+                    }
                     Text(
                         text = resolveString {
-                            commonDashboard.selectedPracticeTypeTemplate(practiceTypeLabel)
+                            commonDashboard.selectedPracticeTypeTemplate(labelWithQuiz)
                         },
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.Light
@@ -77,22 +85,36 @@ fun <T : ScreenPracticeType> AnimatedContentScope.DeckDashboardBottomBar(
                     Icon(Icons.Default.ArrowDropDown, null)
                 }
 
-                AppDropdownMenu(
-                    expanded = dropdownExpanded,
-                    onDismissRequest = { dropdownExpanded = false }
-                ) {
+                if (vocabType != null && quiz != null) {
+                    VocabPracticeTypeMenu(
+                        expanded = dropdownExpanded,
+                        onDismissRequest = { dropdownExpanded = false },
+                        selectedType = vocabType,
+                        pendingTypes = items.filter { it.hasPendingReviews }
+                            .mapNotNull { it.practiceType as? ScreenVocabPracticeType }.toSet(),
+                        quiz = quiz,
+                        onSelect = { type ->
+                            items.firstOrNull { it.practiceType == type }?.let { selectedItem.value = it }
+                        }
+                    )
+                } else {
+                    AppDropdownMenu(
+                        expanded = dropdownExpanded,
+                        onDismissRequest = { dropdownExpanded = false }
+                    ) {
 
-                    items.forEach { dropDownItem ->
-                        PracticeTypeDropdownItem(
-                            practiceType = dropDownItem.practiceType,
-                            showIndicator = dropDownItem.hasPendingReviews,
-                            onClick = {
-                                selectedItem.value = dropDownItem
-                                dropdownExpanded = false
-                            }
-                        )
+                        items.forEach { dropDownItem ->
+                            PracticeTypeDropdownItem(
+                                practiceType = dropDownItem.practiceType,
+                                showIndicator = dropDownItem.hasPendingReviews,
+                                onClick = {
+                                    selectedItem.value = dropDownItem
+                                    dropdownExpanded = false
+                                }
+                            )
+                        }
+
                     }
-
                 }
             }
         },

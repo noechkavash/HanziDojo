@@ -8,6 +8,14 @@ import androidx.compose.animation.core.snap
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.IndicationNodeFactory
+import androidx.compose.ui.node.DrawModifierNode
+import androidx.compose.foundation.LocalIndication
+import androidx.compose.foundation.interaction.InteractionSource
+import androidx.compose.ui.graphics.drawscope.ContentDrawScope
+import androidx.compose.ui.node.DelegatableNode
+import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.text.selection.LocalTextSelectionColors
 import androidx.compose.foundation.text.selection.TextSelectionColors
@@ -24,6 +32,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.Modifier
 import ua.syt0r.kanji.presentation.common.resources.string.LocalStrings
 import ua.syt0r.kanji.presentation.common.resources.string.getStrings
 import ua.syt0r.kanji.presentation.common.ui.LocalOrientation
@@ -98,6 +107,47 @@ private val AmoledThemeColors = DarkThemeColors.copy(
     surfaceDim = amoledSurfaceDim,
 )
 
+private fun eInkColors(
+    paper: Color,
+    ink: Color,
+    tile: Color
+) = lightColorScheme(
+    primary = ink, onPrimary = paper,
+    primaryContainer = ink, onPrimaryContainer = paper,
+    secondary = ink, onSecondary = paper,
+    secondaryContainer = tile, onSecondaryContainer = ink,
+    tertiary = ink, onTertiary = paper,
+    tertiaryContainer = tile, onTertiaryContainer = ink,
+    error = ink, onError = paper,
+    errorContainer = tile, onErrorContainer = ink,
+    background = paper, onBackground = ink,
+    surface = paper, onSurface = ink,
+    surfaceVariant = tile, onSurfaceVariant = ink,
+    surfaceContainerHigh = tile, surfaceContainerHighest = tile,
+    surfaceDim = paper,
+    outline = ink, outlineVariant = ink,
+    inverseSurface = ink, inverseOnSurface = paper, inversePrimary = paper,
+    surfaceTint = ink
+)
+
+private val EInkThemeColors = eInkColors(Color.White, Color.Black, Color(0xFFEAEAEA))
+private val EInkInvertedThemeColors = eInkColors(Color.Black, Color.White, Color(0xFF222222))
+
+private fun eInkExtra(ink: Color, soft: Color) = ExtraColorsScheme(
+    link = ink, success = ink, pending = soft, due = soft, new = ink
+)
+
+private val EInkExtraColors = eInkExtra(Color.Black, Color(0xFF777777))
+private val EInkInvertedExtraColors = eInkExtra(Color.White, Color(0xFF999999))
+
+/** True for the e-ink themes: no animations, no ripples, black outlines. */
+val LocalEInk = compositionLocalOf { false }
+
+/** Border used on menus and dialogs in the e-ink themes (null otherwise). */
+@Composable
+fun einkBorder(): BorderStroke? =
+    if (LocalEInk.current) BorderStroke(2.dp, MaterialTheme.colorScheme.outline) else null
+
 class ExtraColorsScheme(
     val link: Color,
     val success: Color,
@@ -132,10 +182,14 @@ val MaterialTheme.extraColorScheme: ExtraColorsScheme
 fun AppTheme(
     useDarkTheme: Boolean = isSystemInDarkTheme(),
     useAmoledTheme: Boolean = false,
+    useEInkTheme: Boolean = false,
     orientation: Orientation = Orientation.Portrait,
     content: @Composable () -> Unit
 ) {
-    val (colors, extraColors) = if (useAmoledTheme) {
+    val (colors, extraColors) = if (useEInkTheme) {
+        if (useDarkTheme) EInkInvertedThemeColors to EInkInvertedExtraColors
+        else EInkThemeColors to EInkExtraColors
+    } else if (useAmoledTheme) {
         AmoledThemeColors to DarkExtraColorScheme
     } else if (!useDarkTheme) {
         LightThemeColors to LightExtraColorScheme
@@ -149,6 +203,8 @@ fun AppTheme(
         content = {
             CompositionLocalProvider(
                 LocalExtraColors provides extraColors,
+                LocalEInk provides useEInkTheme,
+                LocalIndication provides (if (useEInkTheme) NoIndication else LocalIndication.current),
                 LocalOrientation provides orientation,
                 LocalStrings provides getStrings(),
                 LocalTextSelectionColors provides neutralTextSelectionColors()
@@ -223,4 +279,15 @@ fun <S> snapToBiggerContainerCrossfadeTransitionSpec(
     snapToSmallerContainerDelay: Int = AnimationConstants.DefaultDurationMillis
 ): AnimatedContentTransitionScope<S>.() -> ContentTransform = {
     fadeIn() togetherWith fadeOut() using snapToBiggerSizeTransform(snapToSmallerContainerDelay)
+}
+
+
+/** Indication that draws nothing (no ripple / press flash), for e-ink screens. */
+private object NoIndication : IndicationNodeFactory {
+    override fun create(interactionSource: InteractionSource): DelegatableNode =
+        object : Modifier.Node(), DrawModifierNode {
+            override fun ContentDrawScope.draw() = drawContent()
+        }
+    override fun equals(other: Any?) = other === this
+    override fun hashCode() = -1
 }

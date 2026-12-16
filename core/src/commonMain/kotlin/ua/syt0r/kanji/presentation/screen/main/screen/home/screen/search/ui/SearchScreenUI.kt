@@ -193,56 +193,89 @@ private fun InputSection(
     var enteredText by inputState
     val interactionSource = remember { MutableInteractionSource() }
     val isInputFocused = remember { mutableStateOf(false) }
+    val handwriting = ua.syt0r.kanji.presentation.common.handwriting.rememberHandwritingState()
 
     val isHintVisible = remember {
         derivedStateOf { !isInputFocused.value && enteredText.text.isEmpty() }
     }
     val color = MaterialTheme.colorScheme.onSurfaceVariant
 
-    Row(
+    Column(
         modifier = modifier
             .fillMaxWidth()
             .padding(vertical = 16.dp, horizontal = 20.dp)
-            .clip(MaterialTheme.shapes.large)
-            .background(MaterialTheme.colorScheme.surfaceVariant),
-        verticalAlignment = Alignment.CenterVertically
     ) {
-        IconButton(
-            onClick = onOpenRadicalSearch
-        ) {
-            Text(text = "部")
-        }
-        Box(modifier = Modifier.weight(1f)) {
-            BasicTextField(
-                value = enteredText,
-                onValueChange = { enteredText = it },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .onFocusChanged { isInputFocused.value = it.isFocused },
-                maxLines = 1,
-                singleLine = true,
-                interactionSource = interactionSource,
-                cursorBrush = SolidColor(color),
-                textStyle = MaterialTheme.typography.bodyLarge.copy(color)
-            )
 
-            androidx.compose.animation.AnimatedVisibility(
-                visible = isHintVisible.value,
-                enter = fadeIn(),
-                exit = fadeOut()
-            ) {
-                Text(
-                    text = resolveString { search.inputHint },
-                    style = MaterialTheme.typography.titleMedium,
-                    color = color.copy(alpha = 0.7f)
-                )
-            }
-        }
-        IconButton(
-            onClick = { enteredText = TextFieldValue() }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Icon(Icons.Default.Close, null)
+
+            ua.syt0r.kanji.presentation.common.handwriting.HandwritingPenButton(handwriting)
+
+            if (handwriting.active) {
+                ua.syt0r.kanji.presentation.common.handwriting.HandwritingResultsRow(
+                    state = handwriting,
+                    onPick = { picked ->
+                        val text = enteredText.text + picked
+                        enteredText = TextFieldValue(text, androidx.compose.ui.text.TextRange(text.length))
+                    },
+                    modifier = Modifier.weight(1f)
+                )
+            } else {
+                Row(
+                    modifier = Modifier
+                        .weight(1f)
+                        .clip(MaterialTheme.shapes.large)
+                        .background(MaterialTheme.colorScheme.surfaceVariant),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    IconButton(
+                        onClick = onOpenRadicalSearch
+                    ) {
+                        Text(text = "部")
+                    }
+                    Box(modifier = Modifier.weight(1f)) {
+                        BasicTextField(
+                            value = enteredText,
+                            onValueChange = { enteredText = it },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .onFocusChanged { isInputFocused.value = it.isFocused },
+                            maxLines = 1,
+                            singleLine = true,
+                            interactionSource = interactionSource,
+                            cursorBrush = SolidColor(color),
+                            textStyle = MaterialTheme.typography.bodyLarge.copy(color)
+                        )
+
+                        androidx.compose.animation.AnimatedVisibility(
+                            visible = isHintVisible.value,
+                            enter = fadeIn(),
+                            exit = fadeOut()
+                        ) {
+                            Text(
+                                text = resolveString { search.inputHint },
+                                style = MaterialTheme.typography.titleMedium,
+                                color = color.copy(alpha = 0.7f)
+                            )
+                        }
+                    }
+                    IconButton(
+                        onClick = { enteredText = TextFieldValue() }
+                    ) {
+                        Icon(Icons.Default.Close, null)
+                    }
+                }
+            }
+
         }
+
+        ua.syt0r.kanji.presentation.common.handwriting.HandwritingPad(
+            state = handwriting,
+            modifier = Modifier.padding(top = 8.dp)
+        )
 
     }
 
@@ -296,9 +329,16 @@ private fun ListContent(
                 .nestedScroll(searchContainerState.nestedScrollConnection)
         ) {
 
-            item {
-                SearchHeader(
-                    text = resolveString { search.charactersTitle(screenState.characters.size) }
+            // Number of results sits under the search box, above the characters and words
+            if (screenState.query.isNotEmpty()) item {
+                val total = screenState.characters.size + screenState.words.value.totalCount
+                Text(
+                    text = if (total == 1) "1 result" else "$total results",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp, vertical = 8.dp)
                 )
             }
 
@@ -324,12 +364,6 @@ private fun ListContent(
             }
 
             val currentWordsState = screenState.words.value
-
-            stickyHeader {
-                SearchHeader(
-                    text = resolveString { search.wordsTitle(currentWordsState.totalCount) }
-                )
-            }
 
             item { Spacer(Modifier.height(8.dp)) }
 

@@ -50,6 +50,13 @@ sealed interface VocabPracticeConfiguration {
         val showKanaReading: MutableState<Boolean>
     ) : VocabPracticeConfiguration
 
+    /** Which quiz types the word practice may use; any combination, at least one. */
+    data class WordQuiz(
+        val draw: MutableState<Boolean>,
+        val pinyin: MutableState<Boolean>,
+        val characters: MutableState<Boolean>
+    ) : VocabPracticeConfiguration
+
 }
 
 sealed interface VocabReviewState {
@@ -66,12 +73,17 @@ sealed interface VocabReviewState {
     }
 
     interface Reading : VocabReviewState {
-        val questionCharacter: String
+        val mode: ReadingQuizMode
+        val characters: List<ReadingQuizCharacter>
+        val blanks: List<ReadingQuizBlank>
         val showMeaning: Boolean
-        val displayReading: State<FuriganaString>
-        val answers: List<String>
-        val correctAnswer: String
-        val selectedAnswer: State<SelectedReadingAnswer?>
+        /** true: every blank shows its own column of options; false: one option set after another */
+        val adjacentLayout: Boolean
+        val sweepMillis: Int
+        val selections: List<State<String?>>
+        val activeBlank: State<Int>
+        val isFinished: State<Boolean>
+        fun advanceBlank()
     }
 
     interface Writing : VocabReviewState {
@@ -79,6 +91,9 @@ sealed interface VocabReviewState {
         val selected: MutableState<VocabCharacterWritingData>
         val kanaReading: String
         val showKanaReading: Boolean
+        /** true after the learner failed a character: the whole word is shown and counts as incorrect */
+        val revealed: State<Boolean>
+        fun revealWord()
     }
 
 }
@@ -98,12 +113,19 @@ sealed interface VocabCharacterWritingData {
 
 }
 
-data class SelectedReadingAnswer(
-    val selected: String,
+enum class ReadingQuizMode { GuessPinyin, GuessCharacters }
+
+/** One character of the practiced word; [pinyin] is null when it has no known reading. */
+data class ReadingQuizCharacter(val character: String, val pinyin: String?)
+
+/** A character (or several, if tested together) the learner has to answer for. */
+data class ReadingQuizBlank(
+    val position: Int,
+    val character: String,
+    val pinyin: String,
+    val options: List<String>,
     val correct: String
-) {
-    val isCorrect = selected == correct
-}
+)
 
 data class VocabExampleSentence(
     val text: String,

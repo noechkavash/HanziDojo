@@ -20,7 +20,7 @@ interface VocabPracticeScreenContract {
         fun configure()
 
         fun revealFlashcard()
-        fun submitReadingPickerAnswer(answer: String)
+        fun submitReadingPickerAnswer(blankIndex: Int, answer: String)
         fun next(answer: PracticeAnswer)
         fun finishPractice()
 
@@ -35,7 +35,8 @@ interface VocabPracticeScreenContract {
             val cardsSelectorState: PracticeConfigurationCardsSelectorState,
             val flashcard: VocabPracticeConfiguration.Flashcard,
             val readingPicker: VocabPracticeConfiguration.ReadingPicker,
-            val writing: VocabPracticeConfiguration.Writing
+            val writing: VocabPracticeConfiguration.Writing,
+            val wordQuiz: VocabPracticeConfiguration.WordQuiz
         ) : ScreenState
 
         data class Review(

@@ -1,6 +1,8 @@
 package ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data
 
 import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.State
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.graphics.Path
 import kotlinx.coroutines.CoroutineScope
@@ -73,9 +75,14 @@ sealed interface VocabPracticeQueueItemDescriptor {
     data class ReadingPicker(
         override val cardId: Long,
         override val deckId: Long,
-        val showMeaning: Boolean
+        val showMeaning: Boolean,
+        /** null = random between guessing pinyin and guessing characters */
+        val forcedMode: ReadingQuizMode? = null,
+        /** part of the combined "Writing / Choosing" practice: reviews count towards its schedule */
+        val combined: Boolean = false
     ) : VocabPracticeQueueItemDescriptor {
-        override val practiceType: ScreenVocabPracticeType = ScreenVocabPracticeType.ReadingPicker
+        override val practiceType: ScreenVocabPracticeType
+            get() = if (combined) ScreenVocabPracticeType.Writing else ScreenVocabPracticeType.ReadingPicker
     }
 
     data class Writing(
@@ -122,25 +129,27 @@ sealed interface VocabPracticeItemData {
     }
 
     data class Reading(
-        val question: String,
+        val mode: ReadingQuizMode,
+        val characters: List<ReadingQuizCharacter>,
+        val blanks: List<ReadingQuizBlank>,
         val revealedReading: FuriganaString,
-        val hiddenReading: FuriganaString,
         val meaning: String,
-        val answers: List<String>,
-        val correctAnswer: String,
         val showMeaning: Boolean,
+        val adjacentLayout: Boolean,
+        val sweepMillis: Int,
         val vocabReference: InfoScreenData.Vocab,
     ) : VocabPracticeItemData {
         override fun toReviewState(
             coroutineScope: CoroutineScope
         ) = MutableVocabReviewState.Reading(
-            questionCharacter = question,
+            mode = mode,
+            characters = characters,
+            blanks = blanks,
             revealedReading = revealedReading,
-            hiddenReading = hiddenReading,
             meaning = meaning,
-            answers = answers.shuffled(),
-            correctAnswer = correctAnswer,
             showMeaning = showMeaning,
+            adjacentLayout = adjacentLayout,
+            sweepMillis = sweepMillis,
             vocabReference = vocabReference
         )
     }
@@ -208,21 +217,34 @@ sealed interface MutableVocabReviewState {
     }
 
     class Reading(
-        override val questionCharacter: String,
+        override val mode: ReadingQuizMode,
+        override val characters: List<ReadingQuizCharacter>,
+        override val blanks: List<ReadingQuizBlank>,
         val revealedReading: FuriganaString,
-        hiddenReading: FuriganaString,
         override val meaning: String,
-        override val answers: List<String>,
-        override val correctAnswer: String,
         override val showMeaning: Boolean,
+        override val adjacentLayout: Boolean,
+        override val sweepMillis: Int,
         override val vocabReference: InfoScreenData.Vocab,
     ) : MutableVocabReviewState, VocabReviewState.Reading {
 
         override val asImmutable: VocabReviewState.Reading = this
 
         override val summaryReading: FuriganaString = revealedReading
-        override val displayReading = mutableStateOf<FuriganaString>(hiddenReading)
-        override val selectedAnswer = mutableStateOf<SelectedReadingAnswer?>(null)
+
+        private val mutableSelections = blanks.map { mutableStateOf<String?>(null) }
+        override val selections: List<State<String?>> = mutableSelections
+        override val activeBlank: MutableState<Int> = mutableStateOf(0)
+        override val isFinished: State<Boolean> = derivedStateOf { mutableSelections.all { it.value != null } }
+
+        fun select(blankIndex: Int, answer: String) {
+            val selection = mutableSelections.getOrNull(blankIndex) ?: return
+            if (selection.value == null) selection.value = answer
+        }
+
+        override fun advanceBlank() {
+            if (activeBlank.value < blanks.lastIndex) activeBlank.value += 1
+        }
 
     }
 
@@ -235,6 +257,8 @@ sealed interface MutableVocabReviewState {
         override val showKanaReading: Boolean
     ) : MutableVocabReviewState, VocabReviewState.Writing {
         override val asImmutable: VocabReviewState.Writing = this
+        override val revealed: MutableState<Boolean> = mutableStateOf(false)
+        override fun revealWord() { revealed.value = true }
         override val selected: MutableState<VocabCharacterWritingData> = mutableStateOf(
             value = charactersData.firstOrNull { it is VocabCharacterWritingData.WithStrokes }
                 ?: charactersData.first()

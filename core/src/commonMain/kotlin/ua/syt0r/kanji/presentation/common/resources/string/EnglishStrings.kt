@@ -19,13 +19,13 @@ import kotlin.time.Duration
 
 object EnglishStrings : Strings {
 
-    override val appName: String = "Kanji Dojo"
+    override val appName: String = "Hanzi Dojo"
 
-    override val hiragana: String = "Hiragana"
-    override val katakana: String = "Katakana"
+    override val hiragana: String = ""
+    override val katakana: String = ""
 
-    override val kunyomi: String = "Kun"
-    override val onyomi: String = "On"
+    override val kunyomi: String = ""
+    override val onyomi: String = "Pinyin"
 
     override val loading: String = "Loading"
 
@@ -49,7 +49,6 @@ object EnglishStrings : Strings {
     override val alternativeDialog: AlternativeDialogStrings = EnglishAlternativeDialogStrings
 
     override val settings: SettingsStrings = EnglishSettingsStrings
-    override val reminderDialog: ReminderDialogStrings = EnglishReminderDialogStrings
     override val about: AboutStrings = EnglishAboutStrings
     override val backup: BackupStrings = EnglishBackupStrings
     override val feedback: FeedbackStrings = EnglishFeedbackStrings
@@ -71,15 +70,13 @@ object EnglishStrings : Strings {
     override val urlPickerMessage: String = "Open With"
     override val urlPickerErrorMessage: String = "Web browser not found"
 
-    override val reminderNotification: ReminderNotificationStrings =
-        EnglishReminderNotificationStrings
 
 }
 
 object EnglishHomeStrings : HomeStrings {
-    override val screenTitle: String = "Kanji Dojo"
+    override val screenTitle: String = "Hanzi Dojo"
     override val generalDashboardTabLabel: String = "Home"
-    override val lettersDashboardTabLabel: String = "Letters"
+    override val lettersDashboardTabLabel: String = "Characters"
     override val vocabDashboardTabLabel: String = "Vocab"
     override val statsTabLabel: String = "Stats"
     override val searchTabLabel: String = "Search"
@@ -143,7 +140,7 @@ object EnglishDailyLimitStrings : DailyLimitStrings {
     override val enableSwitchTitle: String = "Daily Limit"
     override val enableSwitchDescription: String =
         "Limit the number of daily reviews prompted by the app"
-    override val lettersSectionTitle: String = "Letters"
+    override val lettersSectionTitle: String = "Characters"
     override val vocabSectionTitle: String = "Vocab"
     override val combinedLimitSwitchTitle: String = "Combined Limit"
     override val combinedLimitSwitchDescription: String = "Share limit across all practice types"
@@ -184,7 +181,7 @@ object EnglishTutorialDialogStrings : TutorialDialogStrings {
 
     override val page4Top: String = """
         • To start using the app create a deck
-        • Decks are used to organize the items you want to master. There are letter and vocab decks in the app
+        • Decks are used to organize the items you want to master. There are character and vocab decks in the app
     """.trimIndent()
 
     override val page4Bottom: String = """
@@ -195,7 +192,7 @@ object EnglishTutorialDialogStrings : TutorialDialogStrings {
         • Once any deck is created you can start doing reviews
         • There are several practice modes available, check them all
         • Stay consistent - regular practice is key to making steady progress. Don't hesitate to lower your daily limit to avoid burnout
-        • Good luck on your way to mastering Japanese! \(^_^)/
+        • Good luck on your way to mastering Chinese! \(^_^)/
     """.trimIndent()
 }
 
@@ -224,16 +221,16 @@ object EnglishStatsStrings : StatsStrings {
     override val timeSpentTitle: String = "Time spent"
     override val reviewsCountTitle: String = "Reviews"
     override val formattedDuration: (Duration) -> String = { formatDuration(it) }
-    override val uniqueLettersReviewed: String = "Unique letters reviewed"
+    override val uniqueLettersReviewed: String = "Unique characters reviewed"
     override val uniqueWordsReviewed: String = "Unique words reviewed"
 }
 
 object EnglishSearchStrings : SearchStrings {
-    override val inputHint: String = "Search for letters or words"
-    override val charactersTitle: (count: Int) -> String = { "Letters ($it)" }
+    override val inputHint: String = "Search"
+    override val charactersTitle: (count: Int) -> String = { "Characters ($it)" }
     override val wordsTitle: (count: Int) -> String = { "Words ($it)" }
     override val radicalsSheetTitle: String = "Search by radicals"
-    override val radicalsFoundCharacters: String = "Found letters"
+    override val radicalsFoundCharacters: String = "Found characters"
     override val radicalsEmptyFoundCharacters: String = "Nothing found"
     override val radicalSheetRadicalsSectionTitle: String = "Radicals"
 }
@@ -254,9 +251,10 @@ object EnglishSettingsStrings : SettingsStrings {
     override val themeLight: String = "Light"
     override val themeDark: String = "Dark"
     override val themeAmoled: String = "AMOLED"
-    override val reminderTitle: String = "Reminder Notification"
-    override val reminderEnabled: String = "Enabled"
-    override val reminderDisabled: String = "Disabled"
+    override val themeNormal: String = "Normal"
+    override val themeEInk: String = "E-ink"
+    override val themeEInkInverted: String = "Inverted e-ink"
+    override val themeNormalStyle: String = "Normal theme style"
     override val defaultTab: String = "Default Tab"
     override val feedbackTitle: String = "Feedback"
     override val account: String = "Account"
@@ -265,16 +263,6 @@ object EnglishSettingsStrings : SettingsStrings {
     override val aboutTitle: String = "About"
     override val pickerDialogCancel: String = "Cancel"
     override val pickerDialogApply: String = "Apply"
-}
-
-object EnglishReminderDialogStrings : ReminderDialogStrings {
-    override val title: String = "Reminder Notification"
-    override val noPermissionLabel: String = "Missing notification permission"
-    override val noPermissionButton: String = "Grant"
-    override val enabledLabel: String = "Enabled"
-    override val timeLabel: String = "Time"
-    override val cancelButton: String = "Close"
-    override val applyButton: String = "Apply"
 }
 
 object EnglishAboutStrings : AboutStrings {
@@ -315,7 +303,7 @@ object EnglishFeedbackStrings : FeedbackStrings {
             FeedbackScreen.WritingPractice -> "Writing practice"
             FeedbackScreen.ReadingPractice -> "Reading practice"
             FeedbackScreen.Search -> "Search"
-            FeedbackScreen.CharacterInfo -> "Letter info"
+            FeedbackScreen.CharacterInfo -> "Character info"
             FeedbackScreen.VocabPractice -> "Vocab practice"
         }
         "$screenName, expression $id"
@@ -328,7 +316,7 @@ object EnglishFeedbackStrings : FeedbackStrings {
 
 object EnglishSponsorStrings : SponsorStrings {
     override val message: String = """
-        Development of Kanji Dojo started in 2021 by a single person and it remains free for all users who want to learn Japanese
+        Hanzi Dojo is free for all users who want to learn Chinese
         
         If you find the app useful please consider supporting this project financially, every contribution counts
         
@@ -342,99 +330,35 @@ object EnglishDeckPickerStrings : DeckPickerStrings {
     override val title: String = "Select Deck"
 
     override val customDeckButton: String = "Create Empty"
-    override val kanaTitle: String = "Kana"
 
-    override val kanaDescription = { urlColor: Color ->
+    override val hskTitle: String = "HSK"
+    override val hskDescription: StringResolveScope<AnnotatedString> = {
         buildAnnotatedString {
-            append(
-                "Japanese kana characters are a set of syllabic characters used in the Japanese writing system. There are two main types of kana: \n" +
-                        " • Hiragana - used for native Japanese words and grammatical elements\n" +
-                        " • Katakana - often used for loanwords, names, and technical terms\n" +
-                        "Kana characters represent sound units, making them an essential part of reading and writing in the Japanese language. "
-            )
+            append("Hanyu Shuiping Kaoshi (HSK) is the standardized Chinese proficiency test for non-native speakers. Levels 1-6 follow the HSK 3.0 word lists, level 7 covers HSK 7-9, and the last level adds common extra words and characters from film and TV subtitle frequency data. Simplified characters only. ")
             withClickableUrl(
-                url = "https://en.wikipedia.org/wiki/Kana",
-                color = urlColor
-            ) {
-                append("More info.")
-            }
-        }
-    }
-    override val hiragana: String = "Hiragana"
-    override val katakana: String = "Katakana"
-
-    override val jltpTitle: String = "JLPT"
-    override val jlptDescription: StringResolveScope<AnnotatedString> = {
-        buildAnnotatedString {
-            append("The Japanese-Language Proficiency Test, or JLPT, is a standardized criterion-referenced test to evaluate and certify Japanese language proficiency for non-native speakers, covering language knowledge, reading ability, and listening ability. ")
-            withClickableUrl(
-                url = "https://en.wikipedia.org/wiki/Japanese-Language_Proficiency_Test",
+                url = "https://en.wikipedia.org/wiki/Hanyu_Shuiping_Kaoshi",
                 color = MaterialTheme.extraColorScheme.link
             ) {
                 append("More info.")
             }
         }
     }
-    override val jlptItem: (level: Int) -> String = { "JLPT・N$it" }
-
-    override val gradeTitle: String = "Grade"
-    override val gradeDescription = { urlColor: Color ->
-        buildAnnotatedString {
-            withClickableUrl("https://en.wikipedia.org/wiki/J%C5%8Dy%C5%8D_kanji", urlColor) {
-                append("The Jōyō kanji")
-            }
-            append(" is a list of 2,136 frequently used characters maintained officially by the Japanese Ministry of Education. ")
-            append("All these characters are taught in Japanese schools:\n")
-            append(" • 1,026 kanji taught in primary school (Grade 1-6) (the ")
-            withClickableUrl("https://en.wikipedia.org/wiki/Ky%C5%8Diku_kanji", urlColor) {
-                append("kyōiku kanji")
-            }
-            append(")\n")
-            append(" • 1,110 additional kanji taught in secondary school (Grade 7-12)")
+    override val hskItem: (level: Int) -> String = {
+        when (it) {
+            7 -> "HSK 7-9"
+            8 -> "Common extras"
+            else -> "HSK $it"
         }
-    }
-    override val gradeItemNumbered: (Int) -> String = { "Grade $it" }
-    override val gradeItemSecondary: String = "Secondary school"
-    override val gradeItemNames: String = "Kanji for use in names (Jinmeiyō)"
-    override val gradeItemNamesVariants: String = "Jinmeiyō kanji variants of Jōyō"
-
-    override val wanikaniTitle: String = "WaniKani"
-    override val wanikaniDescription = { urlColor: Color ->
-        buildAnnotatedString {
-            append("Kanji lists according to levels on website WaniKani by Tofugu. ")
-            withClickableUrl("https://www.wanikani.com/kanji?difficulty=pleasant", urlColor) {
-                append("More info. ")
-            }
-        }
-    }
-    override val wanikaniItem: (Int) -> String = { "WaniKani Level $it" }
-
-    override val vocabOtherTitle: String = "Other"
-    override val vocabOtherDescription: AnnotatedString = buildAnnotatedString {
-        append("A collection of small vocabulary decks covering common topics to help you get started")
     }
 
     override val vocabDeckItemWordsCountLabel: (words: Int) -> String = { "$it words" }
-
-    override val vocabDeckTitleTime: String = "Time"
-    override val vocabDeckTitleWeek: String = "Week Days"
-    override val vocabDeckTitleCommonVerbs: String = "Common Verbs"
-    override val vocabDeckTitleColors: String = "Colors"
-    override val vocabDeckTitleRegularFood: String = "Regular Food"
-    override val vocabDeckTitleJapaneseFood: String = "Japanese Food"
-    override val vocabDeckTitleGrammarTerms: String = "Grammar Terms"
-    override val vocabDeckTitleAnimals: String = "Animals"
-    override val vocabDeckTitleBody: String = "Body"
-    override val vocabDeckTitleCommonPlaces: String = "Common Places"
-    override val vocabDeckTitleCities: String = "Cities"
-    override val vocabDeckTitleTransport: String = "Transport"
 
 }
 
 object EnglishDeckEditStrings : DeckEditStrings {
     override val createTitle: String = "Create Deck"
     override val ediTitle: String = "Edit Deck"
-    override val searchHint: String = "Enter kana or kanji"
+    override val searchHint: String = "Search"
     override val editingModeSearchTitle: String = "Search"
     override val editingModeRemovalTitle: String = "Removal"
     override val editingModeDetailsTitle: String = "Details"
@@ -457,9 +381,9 @@ object EnglishDeckEditStrings : DeckEditStrings {
     override val deleteButtonDefault: String = "Delete"
     override val deleteButtonCompleted: String = "Done"
 
-    override val unknownTitle: String = "Unknown letters"
+    override val unknownTitle: String = "Unknown characters"
     override val unknownMessage: (characters: List<String>) -> String = {
-        "Some letters were not found: ${it.joinToString()}"
+        "Some characters were not found: ${it.joinToString()}"
     }
     override val unknownButton: String = "Close"
 
@@ -507,9 +431,9 @@ object EnglishDeckDetailsStrings : DeckDetailsStrings {
 
     override val filterAllLabel: String = "All"
     override val filterNoneLabel: String = "None"
-    override val kanaGroupsModeActivatedLabel: String = "Kana Groups Mode"
+    override val kanaGroupsModeActivatedLabel: String = "Group Mode"
     override val shareLetterDeckClipboardMessage: String =
-        "Letters from deck were copied to the clipboard"
+        "Characters from deck were copied to the clipboard"
 
 }
 
@@ -528,7 +452,7 @@ object EnglishSortDialogStrings : SortDialogStrings {
     override val sortOptionAddOrderHint: String = "↑ New items last\n↓ New items first"
     override val sortOptionFrequency: String = "Frequency"
     override val sortOptionFrequencyHint: String =
-        "Occurrence frequency of a character in newspapers\n↑ Frequent first\n↓ Frequent last"
+        "How often the character appears in Chinese film and TV subtitles\n↑ Frequent first\n↓ Frequent last"
     override val sortOptionName: String = "Name"
     override val sortOptionNameHint: String = "↑ Smaller first\n↓ Smaller last"
     override val sortOptionReviewTime: String = "Expected Review"
@@ -538,17 +462,17 @@ object EnglishSortDialogStrings : SortDialogStrings {
 
 object EnglishPracticePreviewLayoutDialogStrings : PracticePreviewLayoutDialogStrings {
     override val title: String = "Layout"
-    override val singleCharacterOptionLabel: String = "Single Letter"
+    override val singleCharacterOptionLabel: String = "Single Character"
     override val groupsOptionLabel: String = "Groups"
-    override val kanaGroupsTitle: String = "Kana Groups"
+    override val kanaGroupsTitle: String = "Groups"
     override val kanaGroupsSubtitle: String =
-        "Make group sizes according to kana table if practice contains all kana characters"
+        "Split the practice into small groups"
 }
 
 object EnglishCommonPracticeStrings : CommonPracticeStrings {
     override val configurationTitle: String = "Configuration"
     override val configurationSelectedItemsLabel: String = "Selected:"
-    override val configurationCharactersPreview: String = "Letters preview"
+    override val configurationCharactersPreview: String = "Characters preview"
     override val shuffleConfigurationTitle: String = "Shuffle"
     override val shuffleConfigurationMessage: String = "Randomizes review order"
     override val configurationCompleteButton: String = "Start"
@@ -574,23 +498,23 @@ object EnglishCommonPracticeStrings : CommonPracticeStrings {
 }
 
 object EnglishLetterPracticeStrings : LetterPracticeStrings {
-    override val configurationTitle: (practiceType: String) -> String = { "Letter Practice・$it" }
+    override val configurationTitle: (practiceType: String) -> String = { "Character Practice・$it" }
     override val hintStrokesTitle: String = "Hint Strokes"
-    override val hintStrokesMessage: String = "Controls when to show hint strokes for letters"
+    override val hintStrokesMessage: String = "Controls when to show hint strokes for characters"
     override val hintStrokeNewOnlyMode: String = "New only"
     override val hintStrokeAllMode: String = "For all"
     override val hintStrokeNoneMode: String = "Never"
     override val inputModeTitle: String = "Input Mode"
     override val inputModeMessage: String =
-        "Choose whether to validate each stroke or the entire letter"
+        "Choose whether to validate each stroke or the entire character"
     override val inputModeStroke: String = "Stroke"
-    override val inputModeCharacter: String = "Letter"
-    override val kanaRomajiTitle: String = "Show romaji in kana practice"
+    override val inputModeCharacter: String = "Character"
+    override val kanaRomajiTitle: String = "Show pinyin"
     override val kanaRomajiMessage: String =
-        "When reviewing kana show romaji expressions instead of kana"
+        "Show pinyin during reviews"
     override val noTranslationLayoutTitle: String = "No translation layout"
     override val noTranslationLayoutMessage: String =
-        "Hides letter translations during writing practice"
+        "Hides character translations during writing practice"
     override val leftHandedModeTitle: String = "Left-handed mode"
     override val leftHandedModeMessage: String =
         "Adjusts position of input in landscape mode of writing practice screen"
@@ -620,9 +544,9 @@ object EnglishVocabPracticeStrings : VocabPracticeStrings {
     override val translationInFrontConfigurationTitle: String = "Translation In Front"
     override val translationInFrontConfigurationMessage: String =
         "Show translation instead of word when flashcard is hidden"
-    override val writingKanaReadingConfigurationTitle: String = "Show Kana Readings"
+    override val writingKanaReadingConfigurationTitle: String = "Show Pinyin"
     override val writingKanaReadingConfigurationMessage: String =
-        "Show kana readings even before answer is entered"
+        "Show pinyin even before the answer is entered"
     override val detailsButton: String = "Details"
 }
 
@@ -669,38 +593,15 @@ object EnglishInfoScreenStrings : InfoScreenStrings {
     override val noRadicalsMessage: String = "No radicals"
     override val wordsSectionTitle: (count: Int) -> String = { "Expressions ($it)" }
     override val romajiMessage: (romaji: List<String>) -> String = {
-        "Romaji readings: ${it.joinToString()}"
+        "Pinyin readings: ${it.joinToString()}"
     }
-    override val gradeMessage: (grade: Int) -> String = {
-        when {
-            it <= 6 -> "Jōyō kanji, taught in $it grade"
-            it == 8 -> "Jōyō kanji, taught in junior high"
-            it >= 9 -> "Jinmeiyō kanji, used in names"
-            else -> throw IllegalStateException("Unknown grade $it")
-        }
-    }
-    override val jlptMessage: (level: Int) -> String = { "JLPT level $it" }
+    override val gradeMessage: (grade: Int) -> String = { "HSK level $it" }
+    override val jlptMessage: (level: Int) -> String = { if (it == 8) "Common extras" else if (it == 7) "HSK 7-9" else "HSK level $it" }
     override val frequencyMessage: (frequency: Int) -> String = {
-        "$it of 2500 most used kanji in newspapers"
+        "#$it most common character in Chinese film and TV subtitles"
     }
 
 }
-
-object EnglishReminderNotificationStrings : ReminderNotificationStrings {
-    override val channelName: String = "Reminder Notifications"
-    override val title: String = "It's review time!"
-    override val noDetailsMessage: String = "Continue to learn Japanese now"
-    override val newOnlyMessage: (Int) -> String = {
-        "$it new cards to study today"
-    }
-    override val dueOnlyMessage: (Int) -> String = {
-        "$it due cards to review today"
-    }
-    override val message: (Int, Int) -> String = { new, due ->
-        "$new new cards and $due due cards to review today"
-    }
-}
-
 
 object EnglishAccountScreenStrings : AccountScreenStrings {
     override val title = "Account"

@@ -65,6 +65,7 @@ class VocabDashboardViewModel(
                         )
 
                         val practiceTypeItems = ScreenVocabPracticeType.values()
+                            .filter { it != ScreenVocabPracticeType.ReadingPicker }
                             .map { practiceType ->
                                 val hasPendingReviews = listState.items.any {
                                     it.studyProgress.getValue(practiceType).run {
@@ -77,8 +78,10 @@ class VocabDashboardViewModel(
                                 )
                             }
 
+                        // the separate reading picker no longer exists: it is part of "Writing / Choosing"
                         val practiceType = ScreenVocabPracticeType
                             .from(preferencesRepository.vocabDashboardPracticeType.get())
+                            .let { if (it == ScreenVocabPracticeType.ReadingPicker) ScreenVocabPracticeType.Writing else it }
 
                         val selectedItemState = mutableStateOf(
                             practiceTypeItems.first { it.practiceType == practiceType }

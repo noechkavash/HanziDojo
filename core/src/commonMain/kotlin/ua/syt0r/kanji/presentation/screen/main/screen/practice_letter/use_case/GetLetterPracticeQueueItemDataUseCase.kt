@@ -3,7 +3,6 @@ package ua.syt0r.kanji.presentation.screen.main.screen.practice_letter.use_case
 import kotlinx.coroutines.CoroutineScope
 import ua.syt0r.kanji.core.app_data.AppDataRepository
 import ua.syt0r.kanji.core.app_data.data.JapaneseWord
-import ua.syt0r.kanji.core.app_data.data.ReadingType
 import ua.syt0r.kanji.core.japanese.getKanaInfo
 import ua.syt0r.kanji.core.japanese.isKana
 import ua.syt0r.kanji.core.japanese.kanaToRomaji
@@ -151,12 +150,8 @@ class DefaultGetLetterPracticeQueueItemDataUseCase(
                     strokes = strokes,
                     radicals = appDataRepository.getRadicalsInCharacter(character),
                     examples = examples,
-                    on = readings.filter { it.value == ReadingType.ON }
-                        .keys
-                        .toList(),
-                    kun = readings.filter { it.value == ReadingType.KUN }
-                        .keys
-                        .toList(),
+                    on = readings.keys.toList(),
+                    kun = emptyList(),
                     meanings = appDataRepository.getMeanings(character),
                     variants = appDataRepository.getData(character)
                         ?.variantFamily
@@ -188,12 +183,8 @@ class DefaultGetLetterPracticeQueueItemDataUseCase(
                     character = character,
                     examples = examples,
                     radicals = appDataRepository.getRadicalsInCharacter(character),
-                    on = readings.filter { it.value == ReadingType.ON }
-                        .keys
-                        .toList(),
-                    kun = readings.filter { it.value == ReadingType.KUN }
-                        .keys
-                        .toList(),
+                    on = readings.keys.toList(),
+                    kun = emptyList(),
                     meanings = appDataRepository.getMeanings(character),
                     variants = appDataRepository.getData(character)
                         ?.variantFamily

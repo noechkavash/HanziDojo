@@ -16,7 +16,6 @@ import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.launch
 import ua.syt0r.kanji.core.analytics.AnalyticsManager
 import ua.syt0r.kanji.core.japanese.KanaReading
-import ua.syt0r.kanji.core.tts.KanaTtsManager
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeAnswer
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_letter.LetterPracticeScreenContract.ScreenState
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_letter.data.LetterPracticeItemData
@@ -37,8 +36,7 @@ class LetterPracticeViewModel(
     private val getQueueDataUseCase: GetLetterPracticeQueueDataUseCase,
     private val practiceQueue: LetterPracticeQueue,
     private val getReviewStateUseCase: GetLetterPracticeReviewStateUseCase,
-    private val analyticsManager: AnalyticsManager,
-    private val kanaTtsManager: KanaTtsManager
+    private val analyticsManager: AnalyticsManager
 ) : LetterPracticeScreenContract.ViewModel {
 
     private lateinit var configuration: LetterPracticeScreenConfiguration
@@ -101,7 +99,7 @@ class LetterPracticeViewModel(
     }
 
     override fun speakKana(reading: KanaReading) {
-        viewModelScope.launch { kanaTtsManager.speak(reading) }
+        // Text-to-speech is not available in Hanzi Dojo
     }
 
     override fun finishPractice() {

@@ -89,21 +89,24 @@ fun VocabPracticeWritingUI(
                 .map { it.writerState.progress.value }
                 .filterIsInstance<CharacterWritingProgress.Completed>()
                 .sumOf { it.mistakes }
+                .let { if (reviewState.revealed.value) maxOf(it, 1) else it }
         )
         answerSelected(updatedAnswer)
     }
 
     val revealAnswer = remember(reviewState) {
         derivedStateOf {
-            reviewState.charactersData.filterIsInstance<VocabCharacterWritingData.WithStrokes>()
-                .all { it.writerState.progress.value is CharacterWritingProgress.Completed }
+            reviewState.revealed.value ||
+                    reviewState.charactersData.filterIsInstance<VocabCharacterWritingData.WithStrokes>()
+                        .all { it.writerState.progress.value is CharacterWritingProgress.Completed }
         }
     }
 
     val showAnswerButtons = remember(reviewState) {
         derivedStateOf {
-            reviewState.charactersData.filterIsInstance<VocabCharacterWritingData.WithStrokes>()
-                .all { it.writerState.progress.value is CharacterWritingProgress.Completed.Idle }
+            reviewState.revealed.value ||
+                    reviewState.charactersData.filterIsInstance<VocabCharacterWritingData.WithStrokes>()
+                        .all { it.writerState.progress.value is CharacterWritingProgress.Completed.Idle }
         }
     }
 
@@ -242,7 +245,8 @@ private fun Progress(
             items(reviewState.charactersData) {
                 CharacterStateIndicator(
                     characterData = it,
-                    selectedState = reviewState.selected
+                    selectedState = reviewState.selected,
+                    revealed = reviewState.revealed.value
                 )
             }
 
@@ -289,7 +293,8 @@ private enum class CharacterWritingDisplayState { NoWritingData, Writing, Correc
 @Composable
 private fun CharacterStateIndicator(
     characterData: VocabCharacterWritingData,
-    selectedState: MutableState<VocabCharacterWritingData>
+    selectedState: MutableState<VocabCharacterWritingData>,
+    revealed: Boolean = false
 ) {
 
     val state = when (characterData) {
@@ -313,8 +318,9 @@ private fun CharacterStateIndicator(
     }
 
     val borderColor = when (state) {
-        CharacterWritingDisplayState.NoWritingData,
-        CharacterWritingDisplayState.Writing -> MaterialTheme.colorScheme.surfaceVariant
+        CharacterWritingDisplayState.NoWritingData -> MaterialTheme.colorScheme.surfaceVariant
+        CharacterWritingDisplayState.Writing ->
+            if (revealed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.surfaceVariant
 
         CharacterWritingDisplayState.Failed -> MaterialTheme.colorScheme.error
         CharacterWritingDisplayState.Correct -> MaterialTheme.extraColorScheme.success
@@ -324,7 +330,8 @@ private fun CharacterStateIndicator(
         CharacterWritingDisplayState.NoWritingData -> MaterialTheme.colorScheme
             .onSurface.copy(alpha = 0.6f)
 
-        CharacterWritingDisplayState.Writing -> MaterialTheme.colorScheme.surfaceVariant
+        CharacterWritingDisplayState.Writing ->
+            if (revealed) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.surfaceVariant
         CharacterWritingDisplayState.Correct,
         CharacterWritingDisplayState.Failed -> MaterialTheme.colorScheme.onSurface
     }
@@ -379,14 +386,19 @@ private fun AutoSwitchSelectedItemLaunchedEffect(reviewState: VocabReviewState.W
             // Filters selected data with completed statuses only
             .flatMapLatest { (state: VocabCharacterWritingData, index: Int) ->
                 if (state !is VocabCharacterWritingData.WithStrokes)
-                    return@flatMapLatest flow<Int> { }
+                    return@flatMapLatest flow<Pair<Int, Boolean>> { }
 
                 val writingStatusFlow = snapshotFlow { state.writerState.progress.value }
                 writingStatusFlow.filterIsInstance<CharacterWritingProgress.Completed>()
-                    .map { index }
+                    .map { index to it.isCorrect }
             }
-            .onEach { index ->
+            .onEach { (index, isCorrect) ->
                 completedItemIndexes.add(index)
+                if (!isCorrect) {
+                    // could not finish this character: show the entire word, no more writing
+                    reviewState.revealWord()
+                    return@onEach
+                }
                 delay(800)
                 val nextState = reviewState.charactersData
                     .filterIsInstance<VocabCharacterWritingData.WithStrokes>()

@@ -72,10 +72,8 @@ fun SettingsScreenUI(
                     loadedContent(screenState)
 
                     SettingsBackupButton(onBackupButtonClick)
-                    SettingsAccountButton(onAccountButtonClick)
-                    SettingsSyncButton(onSyncButtonClick)
-                    SettingsFeedbackButton(onFeedbackButtonClick)
                     SettingsAboutButton(onAboutButtonClick)
+                    SettingsCreditsButton()
 
                 }
             }
@@ -199,7 +197,7 @@ fun SettingsTextButton(
 fun <T> SettingsPreferencePickerDialog(
     onDismissRequest: () -> Unit,
     title: String,
-    options: EnumEntries<T>,
+    options: List<T>,
     defaultSelected: T,
     onSelected: (T) -> Unit
 ) where T : DisplayableEnum, T : Enum<T> {

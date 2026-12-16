@@ -92,6 +92,7 @@ fun DeckEditScreenUI(
 
     val snackbarHostState = remember { SnackbarHostState() }
     val extraListSpacerState = rememberExtraListSpacerState()
+    val removalMode = androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
 
     var showLeaveConfirmationDialog by remember { mutableStateOf(false) }
     if (showLeaveConfirmationDialog) {
@@ -136,7 +137,8 @@ fun DeckEditScreenUI(
                     }
                 },
                 onDeleteClick = { showDeleteConfirmationDialog = true },
-                addNewVocabCardClick = addNewVocabCardClick
+                addNewVocabCardClick = addNewVocabCardClick,
+                removalMode = removalMode
             )
         },
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
@@ -163,6 +165,7 @@ fun DeckEditScreenUI(
                     LoadedState(
                         screenState = screenState,
                         extraListSpacerState = extraListSpacerState,
+                        removalMode = removalMode,
                         onInputSubmit = submitSearch,
                         dismissSearchResult = dismissSearchResult,
                         onItemClick = onItemClick,
@@ -216,7 +219,8 @@ private fun Toolbar(
     configuration: DeckEditScreenConfiguration,
     navigateUp: () -> Unit,
     onDeleteClick: () -> Unit,
-    addNewVocabCardClick: () -> Unit
+    addNewVocabCardClick: () -> Unit,
+    removalMode: MutableState<Boolean>
 ) {
 
     TopAppBar(
@@ -255,6 +259,17 @@ private fun Toolbar(
                     )
                 }
             }
+            if (state.value is ScreenState.Loaded && configuration is DeckEditScreenConfiguration.LetterDeck) {
+                Text(
+                    text = resolveString { deckEdit.editingModeRemovalTitle },
+                    style = MaterialTheme.typography.labelLarge
+                )
+                androidx.compose.material3.Switch(
+                    checked = removalMode.value,
+                    onCheckedChange = { removalMode.value = it },
+                    modifier = Modifier.padding(horizontal = 8.dp)
+                )
+            }
             if (toolbarButtonsState.showNewVocabCardButton) {
                 IconButton(addNewVocabCardClick) {
                     Icon(Icons.Default.Add, null)
@@ -273,6 +288,7 @@ private fun Toolbar(
 private fun LoadedState(
     screenState: ScreenState.Loaded,
     extraListSpacerState: ExtraListSpacerState,
+    removalMode: MutableState<Boolean>,
     onInputSubmit: (String) -> Unit,
     dismissSearchResult: () -> Unit,
     onItemClick: (DeckEditListItem) -> Unit,
@@ -299,6 +315,7 @@ private fun LoadedState(
                 LetterDeckEditingUI(
                     screenState = screenState,
                     extraListSpacerState = extraListSpacerState,
+                    removalMode = removalMode,
                     submitSearch = onInputSubmit,
                     onItemClick = onItemClick,
                     toggleRemoval = toggleRemoval

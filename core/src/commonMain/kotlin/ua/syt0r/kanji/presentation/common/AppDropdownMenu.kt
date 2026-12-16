@@ -12,6 +12,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import ua.syt0r.kanji.presentation.common.theme.LocalEInk
+import ua.syt0r.kanji.presentation.common.theme.einkBorder
 
 @Composable
 fun AppDropdownMenu(
@@ -28,7 +30,8 @@ fun AppDropdownMenu(
         containerColor = MaterialTheme.colorScheme.surfaceDim,
         modifier = modifier.widthIn(160.dp),
         tonalElevation = 0.dp,
-        shadowElevation = 4.dp
+        shadowElevation = if (LocalEInk.current) 0.dp else 4.dp,
+        border = einkBorder()
     ) {
         content()
     }

@@ -54,6 +54,7 @@ import ua.syt0r.kanji.presentation.common.ExtraListSpacerState
 import ua.syt0r.kanji.presentation.common.rememberCollapsibleContainerState
 import ua.syt0r.kanji.presentation.common.resources.string.StringResolveScope
 import ua.syt0r.kanji.presentation.common.resources.string.resolveString
+import ua.syt0r.kanji.presentation.screen.main.screen.deck_edit.DeckEditItemAction
 import ua.syt0r.kanji.presentation.screen.main.screen.deck_edit.DeckEditItemActionIndicator
 import ua.syt0r.kanji.presentation.screen.main.screen.deck_edit.DeckEditListItem
 import ua.syt0r.kanji.presentation.screen.main.screen.deck_edit.DeckEditScreenContract.ScreenState
@@ -66,12 +67,11 @@ import ua.syt0r.kanji.presentation.screen.main.screen.deck_edit.LetterDeckEditLi
 fun LetterDeckEditingUI(
     screenState: ScreenState.LetterDeckEditing,
     extraListSpacerState: ExtraListSpacerState,
+    removalMode: androidx.compose.runtime.MutableState<Boolean>,
     submitSearch: (String) -> Unit,
     onItemClick: (DeckEditListItem) -> Unit,
     toggleRemoval: (DeckEditListItem) -> Unit,
 ) {
-
-    val deckEditingMode = rememberSaveable { mutableStateOf(LetterDeckEditingMode.Search) }
 
     Column(
         modifier = Modifier
@@ -88,31 +88,10 @@ fun LetterDeckEditingUI(
                 modifier = Modifier.padding(bottom = 8.dp)
             ) {
 
-                DeckEditingModeSelector(
-                    selectedMode = deckEditingMode,
-                    availableOptions = listOf(
-                        LetterDeckEditingMode.Search,
-                        LetterDeckEditingMode.Removal
-                    )
+                CharacterInputField(
+                    isEnabled = !screenState.searching.value,
+                    onInputSubmit = submitSearch
                 )
-
-                AnimatedContent(
-                    targetState = deckEditingMode.value,
-                    transitionSpec = { fadeIn() togetherWith fadeOut() },
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    when (it) {
-                        LetterDeckEditingMode.Search -> {
-                            CharacterInputField(
-                                isEnabled = !screenState.searching.value,
-                                onInputSubmit = submitSearch
-                            )
-                        }
-
-                        LetterDeckEditingMode.Removal,
-                        LetterDeckEditingMode.ResetSrs -> Box(Modifier) // To avoid expand animation
-                    }
-                }
 
             }
 
@@ -128,12 +107,9 @@ fun LetterDeckEditingUI(
             items(screenState.listState.value) {
                 ListItem(
                     item = it,
+                    removalMode = removalMode.value,
                     onClick = {
-                        when (deckEditingMode.value) {
-                            LetterDeckEditingMode.Search -> onItemClick(it)
-                            LetterDeckEditingMode.Removal -> toggleRemoval(it)
-                            LetterDeckEditingMode.ResetSrs -> TODO()
-                        }
+                        if (removalMode.value) toggleRemoval(it) else onItemClick(it)
                     }
                 )
             }
@@ -183,61 +159,96 @@ private fun CharacterInputField(
     }
 
     val color = MaterialTheme.colorScheme.onSurfaceVariant
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(
-                color = MaterialTheme.colorScheme.surfaceVariant,
-                shape = MaterialTheme.shapes.small
-            ),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
+    val handwriting = ua.syt0r.kanji.presentation.common.handwriting.rememberHandwritingState()
 
-        IconButton(
-            onClick = { enteredText = "" }
+    Column {
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Icon(Icons.Default.Close, null)
-        }
 
-        Box(modifier = Modifier.weight(1f)) {
+            ua.syt0r.kanji.presentation.common.handwriting.HandwritingPenButton(handwriting)
 
-            var isInputFocused by remember { mutableStateOf(false) }
-
-            BasicTextField(
-                value = enteredText,
-                onValueChange = { enteredText = it },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .onFocusChanged { isInputFocused = it.isFocused },
-                maxLines = 1,
-                singleLine = true,
-                interactionSource = interactionSource,
-                cursorBrush = SolidColor(color),
-                textStyle = MaterialTheme.typography.bodyMedium.copy(color),
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                keyboardActions = KeyboardActions { handleSubmit() }
-            )
-
-            androidx.compose.animation.AnimatedVisibility(
-                visible = !isInputFocused && enteredText.isEmpty(),
-                enter = fadeIn(),
-                exit = fadeOut()
-            ) {
-                Text(
-                    text = resolveString { deckEdit.searchHint },
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+            if (handwriting.active) {
+                ua.syt0r.kanji.presentation.common.handwriting.HandwritingResultsRow(
+                    state = handwriting,
+                    onPick = { enteredText += it },
+                    modifier = Modifier.weight(1f)
                 )
+                IconButton(
+                    onClick = handleSubmit,
+                    enabled = isEnabled && enteredText.isNotEmpty()
+                ) {
+                    Icon(Icons.Default.Search, null)
+                }
+            } else {
+                Row(
+                    modifier = Modifier
+                        .weight(1f)
+                        .background(
+                            color = MaterialTheme.colorScheme.surfaceVariant,
+                            shape = MaterialTheme.shapes.small
+                        ),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+
+                    IconButton(
+                        onClick = { enteredText = "" }
+                    ) {
+                        Icon(Icons.Default.Close, null)
+                    }
+
+                    Box(modifier = Modifier.weight(1f)) {
+
+                        var isInputFocused by remember { mutableStateOf(false) }
+
+                        BasicTextField(
+                            value = enteredText,
+                            onValueChange = { enteredText = it },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .onFocusChanged { isInputFocused = it.isFocused },
+                            maxLines = 1,
+                            singleLine = true,
+                            interactionSource = interactionSource,
+                            cursorBrush = SolidColor(color),
+                            textStyle = MaterialTheme.typography.bodyMedium.copy(color),
+                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                            keyboardActions = KeyboardActions { handleSubmit() }
+                        )
+
+                        androidx.compose.animation.AnimatedVisibility(
+                            visible = !isInputFocused && enteredText.isEmpty(),
+                            enter = fadeIn(),
+                            exit = fadeOut()
+                        ) {
+                            Text(
+                                text = resolveString { deckEdit.searchHint },
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+                            )
+                        }
+
+                    }
+
+                    IconButton(
+                        onClick = handleSubmit,
+                        enabled = isEnabled
+                    ) {
+                        Icon(Icons.Default.Search, null)
+                    }
+
+                }
             }
 
         }
 
-        IconButton(
-            onClick = handleSubmit,
-            enabled = isEnabled
-        ) {
-            Icon(Icons.Default.Search, null)
-        }
+        ua.syt0r.kanji.presentation.common.handwriting.HandwritingPad(
+            state = handwriting,
+            modifier = Modifier.padding(top = 8.dp)
+        )
 
     }
 
@@ -246,6 +257,7 @@ private fun CharacterInputField(
 @Composable
 private fun LazyGridItemScope.ListItem(
     item: LetterDeckEditListItem,
+    removalMode: Boolean,
     onClick: () -> Unit
 ) {
 
@@ -262,10 +274,16 @@ private fun LazyGridItemScope.ListItem(
             fontSize = 32.sp
         )
 
-        DeckEditItemActionIndicator(
-            action = item.action,
-            modifier = Modifier.align(Alignment.BottomEnd)
-        )
+        // Plus marks only while searching/adding, X marks only while in removal mode
+        val action = item.action.value
+        if ((removalMode && action == DeckEditItemAction.Remove) ||
+            (!removalMode && action == DeckEditItemAction.Add)
+        ) {
+            DeckEditItemActionIndicator(
+                action = item.action,
+                modifier = Modifier.align(Alignment.BottomEnd)
+            )
+        }
 
     }
 

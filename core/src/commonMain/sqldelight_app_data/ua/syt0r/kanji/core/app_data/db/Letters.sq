@@ -5,6 +5,12 @@ CREATE TABLE character_stroke(
     PRIMARY KEY (character, stroke_number)
 );
 
+CREATE TABLE character_template(
+    character    TEXT NOT NULL PRIMARY KEY,
+    stroke_count INTEGER NOT NULL,
+    template     TEXT NOT NULL
+);
+
 CREATE TABLE radical(
     radical      TEXT NOT NULL,
     strokesCount INTEGER  NOT NULL,
@@ -82,7 +88,7 @@ getKanjiMeanings:
 SELECT meaning FROM kanji_meaning WHERE kanji = ? ORDER BY priority;
 
 getKanjiReadings:
-SELECT * FROM kanji_reading WHERE kanji = ?;
+SELECT * FROM kanji_reading WHERE kanji = ? ORDER BY rowid;
 
 getKanjiData:
 SELECT * FROM kanji_data WHERE kanji = ?;
@@ -110,3 +116,15 @@ WITH characters_with_selected_radicals AS (SELECT kanji
 SELECT radical
 FROM kanji_radical
 WHERE kanji IN characters_with_selected_radicals;
+
+getAllCharacterTemplates:
+SELECT t.character, t.stroke_count, t.template
+FROM character_template AS t
+JOIN kanji_data AS d ON d.kanji = t.character
+ORDER BY d.frequency;
+
+getAllCharacterReadings:
+SELECT r.kanji, r.reading
+FROM kanji_reading AS r
+JOIN kanji_data AS d ON d.kanji = r.kanji
+ORDER BY d.frequency, r.rowid;

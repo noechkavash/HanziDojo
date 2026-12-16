@@ -5,7 +5,9 @@ import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
+import ua.syt0r.kanji.presentation.common.theme.LocalEInk
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
@@ -102,10 +104,6 @@ fun HomeScreenUI(
                         modifier = Modifier.align(Alignment.Bottom)
                     )
 
-                    SyncButton(
-                        state = syncIconState,
-                        onClick = onSyncButtonClick
-                    )
                 }
 
                 Spacer(modifier = Modifier.height(12.dp))
@@ -120,11 +118,6 @@ fun HomeScreenUI(
 
                 Spacer(modifier = Modifier.weight(1f))
 
-                if (!PlatformFeature.supported) return@Column
-                IconButton(onClick = onSponsorButtonClick) {
-                    Icon(SponsorIcon, null)
-                }
-
             }
 
             Surface(Modifier.weight(1f)) { screenTabContent.invoke() }
@@ -138,7 +131,8 @@ fun HomeScreenUI(
                     title = {
                         Crossfade(
                             targetState = selectedTabState.value,
-                            modifier = Modifier.width(IntrinsicSize.Max)
+                            modifier = Modifier.width(IntrinsicSize.Max),
+                            animationSpec = if (LocalEInk.current) snap() else tween()
                         ) {
                             Text(
                                 text = resolveString(it.titleResolver),
@@ -147,13 +141,8 @@ fun HomeScreenUI(
                         }
                     },
                     actions = {
-                        SyncButton(
-                            state = syncIconState,
-                            onClick = onSyncButtonClick
-                        )
-                        if (!PlatformFeature.supported) return@CenterAlignedTopAppBar
-                        IconButton(onClick = onSponsorButtonClick) {
-                            Icon(SponsorIcon, null)
+                        if (selectedTabState.value == HomeScreenTab.LettersDashboard) {
+                            ua.syt0r.kanji.presentation.screen.main.screen.home.screen.settings.InterjectionsCircleButton()
                         }
                     }
                 )

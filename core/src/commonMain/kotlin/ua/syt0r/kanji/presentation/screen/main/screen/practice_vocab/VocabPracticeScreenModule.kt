@@ -33,7 +33,8 @@ val vocabPracticeScreenModule = module {
     factory<GetVocabPracticeReadingDataUseCase> {
         DefaultGetVocabPracticeReadingDataUseCase(
             vocabCardResolver = get(),
-            appDataRepository = get()
+            appDataRepository = get(),
+            practicePreferences = get()
         )
     }
 

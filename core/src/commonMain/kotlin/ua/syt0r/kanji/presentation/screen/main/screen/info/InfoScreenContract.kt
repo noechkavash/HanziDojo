@@ -16,8 +16,9 @@ interface InfoScreenContract {
         fun getJishoSearchUrl(searchTerm: String): String {
             val url = buildUrl {
                 protocol = URLProtocol.HTTPS
-                host = "jisho.org"
-                appendPathSegments("search", searchTerm)
+                host = "www.mdbg.net"
+                appendPathSegments("chinese", "dictionary")
+                parameters.append("wdqb", searchTerm)
             }
             return url.toString()
         }

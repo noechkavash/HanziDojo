@@ -64,6 +64,8 @@ class MainScreenViewModel(
     init {
 
         viewModelScope.launch {
+            // Dormant until a GitHub release flow exists: flip to true to announce updates again.
+            if (!VersionChangeNotificationsEnabled) return@launch
             val currentVersion = BuildConfig.versionName
             val showVersionNotification = appPreferences
                 .lastAppVersionWhenChangesDialogShown.get() != currentVersion
@@ -228,3 +230,6 @@ class MainScreenViewModel(
     }
 
 }
+
+/** Set to true once changes are published on GitHub and users should see the "what changed" popup after updating. */
+private const val VersionChangeNotificationsEnabled = false

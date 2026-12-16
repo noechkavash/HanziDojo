@@ -57,7 +57,7 @@ enum class ScreenVocabPracticeType(
     Writing(
         dataType = VocabPracticeType.Writing,
         preferencesType = PreferencesVocabPracticeType.Writing,
-        titleResolver = { vocabPracticeTypeWriting }
+        titleResolver = { "Writing / Choosing" }
     );
 
     companion object {

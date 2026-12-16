@@ -38,9 +38,7 @@ sealed interface CharacterClassification {
                 val prefix = value.first()
                 val number = value.substring(1).toInt()
                 return when (prefix) {
-                    'n' -> JLPT(number)
-                    'g' -> Grade(number)
-                    'w' -> Wanikani(number)
+                    'h' -> HSK(number)
                     else -> error("unsupported classification [$value]")
                 }
             }
@@ -48,53 +46,17 @@ sealed interface CharacterClassification {
 
     }
 
+    /** HSK level 1..7 (7 = HSK 7-9), 8 = extra common words/characters from subtitle frequency data */
     @Serializable
-    data class JLPT(
+    data class HSK(
         val level: Int
     ) : CharacterClassification, DBDefined {
 
-        override val dbValue: String = "n$level"
+        override val dbValue: String = "h$level"
 
         companion object {
 
-            val all: List<JLPT> = (5 downTo 1).map { JLPT(it) }
-
-        }
-
-    }
-
-    @Serializable
-    data class Grade(
-        val number: Int
-    ) : CharacterClassification, DBDefined {
-
-        override val dbValue: String = "g$number"
-
-        companion object {
-
-            val all: List<Grade>
-                get() = (1..6).plus(8..10).map { Grade(it) }
-
-        }
-
-    }
-
-    @Serializable
-    data class Wanikani(
-        val level: Int
-    ) : CharacterClassification, DBDefined {
-
-        override val dbValue: String = "w$level"
-
-        init {
-            require(level in 1..60)
-        }
-
-
-        companion object {
-
-            val all: List<Wanikani>
-                get() = (1..60).map { Wanikani(it) }
+            val all: List<HSK> = (1..8).map { HSK(it) }
 
         }
 

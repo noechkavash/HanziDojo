@@ -17,6 +17,7 @@ import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeQu
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabPracticeQueueItem
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabPracticeQueueItemDescriptor
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabPracticeQueueState
+import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabPracticeItemData
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabSummaryItem
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.use_case.GetVocabPracticeFlashcardDataUseCase
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.use_case.GetVocabPracticeReadingDataUseCase
@@ -57,22 +58,28 @@ class DefaultVocabPracticeQueue(
             deckId = deckId,
             repeats = 0,
             totalMistakes = 0,
-            data = coroutineScope.async(Dispatchers.IO, start = CoroutineStart.LAZY) {
-                when (this@toQueueItem) {
-                    is VocabPracticeQueueItemDescriptor.Flashcard -> {
-                        getFlashcardReviewStateUseCase(this@toQueueItem)
-                    }
+            data = createItemData(this)
+        )
+    }
 
-                    is VocabPracticeQueueItemDescriptor.ReadingPicker -> {
-                        getReadingReviewStateUseCase(this@toQueueItem)
-                    }
+    private fun createItemData(
+        descriptor: VocabPracticeQueueItemDescriptor
+    ): Deferred<VocabPracticeItemData> {
+        return coroutineScope.async(Dispatchers.IO, start = CoroutineStart.LAZY) {
+            when (descriptor) {
+                is VocabPracticeQueueItemDescriptor.Flashcard -> {
+                    getFlashcardReviewStateUseCase(descriptor)
+                }
 
-                    is VocabPracticeQueueItemDescriptor.Writing -> {
-                        getWritingReviewStateUseCase(this@toQueueItem)
-                    }
+                is VocabPracticeQueueItemDescriptor.ReadingPicker -> {
+                    getReadingReviewStateUseCase(descriptor)
+                }
+
+                is VocabPracticeQueueItemDescriptor.Writing -> {
+                    getWritingReviewStateUseCase(descriptor)
                 }
             }
-        )
+        }
     }
 
     override fun createSummaryItem(queueItem: VocabPracticeQueueItem, totalReviews: Deferred<Int>): VocabSummaryItem {
@@ -87,7 +94,13 @@ class DefaultVocabPracticeQueue(
     ): VocabPracticeQueueState {
         return VocabPracticeQueueState.Review(
             progress = getProgress(),
-            state = item.data.await().toReviewState(coroutineScope),
+            // a question that comes back in the same session is built again, like a new test:
+            // other characters may be asked and the answers are placed differently
+            state = (
+                if (item.repeats > 0 && item.descriptor is VocabPracticeQueueItemDescriptor.ReadingPicker)
+                    createItemData(item.descriptor).await()
+                else item.data.await()
+                ).toReviewState(coroutineScope),
             answers = answers
         )
     }

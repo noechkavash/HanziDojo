@@ -53,8 +53,13 @@ open class ThemeManager(
         @Composable
         get() = when (currentTheme.value) {
             PreferencesTheme.System -> isSystemInDarkTheme()
-            PreferencesTheme.Light -> false
-            PreferencesTheme.Dark, PreferencesTheme.Amoled -> true
+            PreferencesTheme.Light, PreferencesTheme.EInk -> false
+            PreferencesTheme.Dark, PreferencesTheme.Amoled, PreferencesTheme.EInkInverted -> true
+        }
+
+    val isEInkTheme: Boolean
+        get() = currentTheme.value.let {
+            it == PreferencesTheme.EInk || it == PreferencesTheme.EInkInverted
         }
 
     val isAmoledTheme: Boolean

@@ -2,6 +2,7 @@ package ua.syt0r.kanji.core.user_data.preferences
 
 import androidx.compose.ui.text.intl.Locale
 import ua.syt0r.kanji.core.suspended_property.BooleanSuspendedPropertyType
+import ua.syt0r.kanji.core.suspended_property.IntSuspendedPropertyType
 import ua.syt0r.kanji.core.suspended_property.EnumSuspendedPropertyType.Companion.enumSuspendedPropertyType
 import ua.syt0r.kanji.core.suspended_property.SuspendedProperty
 import ua.syt0r.kanji.core.suspended_property.SuspendedPropertyCreatorScope
@@ -88,6 +89,36 @@ class PracticePreferences(
         type = BooleanSuspendedPropertyType,
         key = "vocab_writing_show_kana_reading",
         initialValue = { false }
+    )
+
+    override val vocabQuizAdjacentOptions: SuspendedProperty<Boolean> = createProperty(
+        type = BooleanSuspendedPropertyType,
+        key = "vocab_quiz_adjacent_options",
+        initialValue = { true }
+    )
+
+    override val vocabQuizSweepSpeed: SuspendedProperty<Int> = createProperty(
+        type = IntSuspendedPropertyType,
+        key = "vocab_quiz_sweep_speed",
+        initialValue = { 1 }
+    )
+
+    override val vocabQuizDraw: SuspendedProperty<Boolean> = createProperty(
+        type = BooleanSuspendedPropertyType,
+        key = "vocab_quiz_draw",
+        initialValue = { true }
+    )
+
+    override val vocabQuizPinyin: SuspendedProperty<Boolean> = createProperty(
+        type = BooleanSuspendedPropertyType,
+        key = "vocab_quiz_pinyin",
+        initialValue = { true }
+    )
+
+    override val vocabQuizCharacters: SuspendedProperty<Boolean> = createProperty(
+        type = BooleanSuspendedPropertyType,
+        key = "vocab_quiz_characters",
+        initialValue = { true }
     )
 
 }

@@ -6,6 +6,8 @@ import ua.syt0r.kanji.presentation.multiplatformViewModel
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.settings.items.DefaultHomeTabSettingItem
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.settings.items.ThemeSettingItem
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.settings.items.DailyResetTimeSettingItem
+import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.settings.items.VocabQuizAdjacentSettingItem
+import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.settings.items.VocabQuizSweepSpeedSettingItem
 
 val defaultSettingItemsQualifier = qualifier("default_setting_items")
 val settingItemsQualifier = qualifier("setting_items")
@@ -24,7 +26,9 @@ val settingsScreenModule = module {
         listOf(
             ThemeSettingItem(themeManager = get()),
             DefaultHomeTabSettingItem(appPreferences = get()),
-            DailyResetTimeSettingItem(appPreferences = get())
+            DailyResetTimeSettingItem(appPreferences = get()),
+            VocabQuizAdjacentSettingItem(practicePreferences = get()),
+            VocabQuizSweepSpeedSettingItem(practicePreferences = get())
         )
     }
 

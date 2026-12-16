@@ -34,7 +34,7 @@ import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.stats.TimePeri
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.stats.YearMonth
 
 
-private val DayLabels = listOf("月", "火", "水", "木", "金", "土", "日")
+private val DayLabels = listOf("一", "二", "三", "四", "五", "六", "日")
 
 sealed interface MonthCalendarItem {
 

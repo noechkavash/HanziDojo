@@ -234,7 +234,6 @@ private fun ConfiguringState(
 
                 var noTranslationLayout by configuration.noTranslationsLayout
                 var leftHandedMode by configuration.leftHandedMode
-                var kanaRomaji by configuration.useRomajiForKanaWords
                 var altStrokeEvaluatorEnabled by configuration.altStrokeEvaluatorEnabled
                 var selectedHintMode by configuration.hintMode
                 var selectedInputMode by configuration.inputMode
@@ -262,13 +261,6 @@ private fun ConfiguringState(
                     values = WritingPracticeInputMode.entries,
                     selected = selectedInputMode,
                     onSelected = { selectedInputMode = it }
-                )
-
-                PracticeConfigurationOption(
-                    title = strings.kanaRomajiTitle,
-                    subtitle = strings.kanaRomajiMessage,
-                    checked = kanaRomaji,
-                    onChange = { kanaRomaji = it }
                 )
 
                 PracticeConfigurationOption(
@@ -302,13 +294,6 @@ private fun ConfiguringState(
                 PracticeConfigurationCharactersPreview(
                     characters = configuration.unfilteredResultCardsList.value.map { it.letter },
                     selectedCharactersCount = configuration.selectorState.selectedCountIntState
-                )
-
-                PracticeConfigurationOption(
-                    title = resolveString { letterPractice.kanaRomajiTitle },
-                    subtitle = resolveString { letterPractice.kanaRomajiMessage },
-                    checked = configuration.useRomajiForKanaWords.value,
-                    onChange = { configuration.useRomajiForKanaWords.value = it }
                 )
 
             }

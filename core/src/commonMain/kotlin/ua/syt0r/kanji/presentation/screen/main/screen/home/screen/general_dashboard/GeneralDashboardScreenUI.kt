@@ -46,6 +46,8 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material.icons.filled.Email
+import ua.syt0r.kanji.github
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
@@ -83,7 +85,6 @@ import ua.syt0r.kanji.general_dashboard_study_target_empty
 import ua.syt0r.kanji.general_dashboard_study_target_no_decks
 import ua.syt0r.kanji.general_dashboard_study_target_nothing_left
 import ua.syt0r.kanji.general_dashboard_study_target_title
-import ua.syt0r.kanji.general_dashboard_text_analysis
 import ua.syt0r.kanji.general_dashboard_tutorial
 import ua.syt0r.kanji.presentation.common.AppDropdownMenu
 import ua.syt0r.kanji.presentation.common.AppDropdownMenuItem
@@ -115,11 +116,24 @@ fun GeneralDashboardScreenUI(
     navigateToCreateLetterDeck: () -> Unit,
     navigateToCreateVocabDeck: () -> Unit,
     navigateToLetterPractice: (MainDestination.LetterPractice) -> Unit,
-    navigateToVocabPractice: (MainDestination.VocabPractice) -> Unit,
-    downloadsClick: () -> Unit,
-    socialClick: (SocialButton) -> Unit,
-    textAnalysisClick: () -> Unit
+    navigateToVocabPractice: (MainDestination.VocabPractice) -> Unit
 ) {
+
+    var showDownloadsDialog by remember { mutableStateOf(false) }
+    if (showDownloadsDialog) {
+        androidx.compose.ui.window.Dialog(onDismissRequest = { showDownloadsDialog = false }) {
+            androidx.compose.material3.Surface(shape = MaterialTheme.shapes.large) {
+                androidx.compose.foundation.layout.Column(Modifier.padding(24.dp)) {
+                    Text(stringResource(Res.string.general_dashboard_downloads), style = MaterialTheme.typography.titleLarge)
+                    Text("WIP", modifier = Modifier.padding(vertical = 16.dp))
+                    androidx.compose.material3.TextButton(
+                        onClick = { showDownloadsDialog = false },
+                        modifier = Modifier.align(Alignment.End)
+                    ) { Text("Close") }
+                }
+            }
+        }
+    }
 
     var showTutorialDialog by remember { mutableStateOf(false) }
     if (showTutorialDialog) {
@@ -158,18 +172,10 @@ fun GeneralDashboardScreenUI(
 
         ScreenDivider()
 
-        AppListItem(
-            onClick = textAnalysisClick,
-            headlineContent = { Text(stringResource(Res.string.general_dashboard_text_analysis)) },
-            trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null) }
-        )
-
-        SocialButton(
-            selected = socialClick
-        )
+        SocialButton()
 
         AppListItem(
-            onClick = downloadsClick,
+            onClick = { showDownloadsDialog = true },
             headlineContent = { Text(stringResource(Res.string.general_dashboard_downloads)) },
             trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null) }
         )
@@ -255,8 +261,15 @@ private fun StudyTargetsEditDialog(
 }
 
 @Composable
-private fun SocialButton(selected: (SocialButton) -> Unit) {
+private fun SocialButton() {
     var showDropdown by rememberSaveable { mutableStateOf(false) }
+    var showGitHub by remember { mutableStateOf(false) }
+    val (openEmail, EmailFallbackDialog) = ua.syt0r.kanji.presentation.screen.main.screen.home.screen.general_dashboard.ui.rememberEmailAction()
+
+    EmailFallbackDialog()
+    if (showGitHub) {
+        ua.syt0r.kanji.presentation.screen.main.screen.home.screen.general_dashboard.ui.GitHubDialog { showGitHub = false }
+    }
 
     AppListItem(
         onClick = { showDropdown = true },
@@ -267,15 +280,20 @@ private fun SocialButton(selected: (SocialButton) -> Unit) {
                 expanded = showDropdown,
                 onDismissRequest = { showDropdown = false }
             ) {
-                SocialButton.entries.forEach {
-                    AppDropdownMenuItem(
-                        onClick = { selected(it) },
-                        content = {
-                            Icon(painterResource(it.icon), null)
-                            Text(stringResource(it.title))
-                        }
-                    )
-                }
+                AppDropdownMenuItem(
+                    onClick = { showDropdown = false; openEmail() },
+                    content = {
+                        Icon(Icons.Default.Email, null)
+                        Text("Email")
+                    }
+                )
+                AppDropdownMenuItem(
+                    onClick = { showDropdown = false; showGitHub = true },
+                    content = {
+                        Icon(painterResource(Res.drawable.github), null)
+                        Text("GitHub")
+                    }
+                )
             }
         }
     )

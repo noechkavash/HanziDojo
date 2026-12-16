@@ -14,11 +14,7 @@ plugins {
 
 kotlin {
 
-    jvm()
     androidTarget()
-    iosX64()
-    iosArm64()
-    iosSimulatorArm64()
 
     jvmToolchain(17)
     compilerOptions {
@@ -58,11 +54,6 @@ kotlin {
                 api(libs.compose.reorderable)
             }
         }
-        val commonTest by getting {
-            dependencies {
-                implementation(kotlin("test"))
-            }
-        }
         val androidMain by getting {
             dependencies {
                 implementation(libs.sqldelight.android.driver)
@@ -70,7 +61,6 @@ kotlin {
                 api(libs.lifecycle.viewmodel.ktx)
                 api(libs.lifecycle.livedata.ktx)
 
-                implementation(libs.work.runtime.ktx)
 
                 api(libs.koin.android)
                 api(libs.koin.androidx.compose)
@@ -83,19 +73,6 @@ kotlin {
                 api(libs.core.ktx)
                 api(libs.appcompat)
                 implementation(libs.media3.exoplayer)
-            }
-        }
-        val jvmMain by getting {
-            dependencies {
-                implementation(compose.desktop.currentOs)
-                implementation(libs.sqldelight.jvm.sqlite.driver)
-                implementation(libs.ktor.server.netty)
-            }
-        }
-        iosMain {
-            dependencies {
-                implementation(libs.sqldelight.native.sqlite.driver)
-                implementation(libs.ktor.client.darwin)
             }
         }
     }
@@ -156,29 +133,6 @@ buildConfig {
     buildConfigField("versionName", AppVersion.versionName)
     buildConfigField("appDataAssetName", AppAssets.AppDataAssetFileName)
     buildConfigField("appDataDatabaseVersion", AppAssets.AppDataDatabaseVersion)
-
-    val kanaVoiceFieldName = "kanaVoiceAssetName"
-
-    sourceSets.getByName("androidMain") {
-        buildConfigField(
-            name = kanaVoiceFieldName,
-            value = AppAssets.kanaVoiceOpus.fileName
-        )
-    }
-
-    sourceSets.getByName("jvmMain") {
-        buildConfigField(
-            name = kanaVoiceFieldName,
-            value = AppAssets.kanaVoiceWav.fileName
-        )
-    }
-
-    sourceSets.getByName("iosMain") {
-        buildConfigField(
-            name = kanaVoiceFieldName,
-            value = AppAssets.kanaVoiceWav.fileName
-        )
-    }
 
 }
 

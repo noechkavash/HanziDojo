@@ -30,6 +30,7 @@ CREATE TABLE vocab_kana_element (
     reading TEXT NOT NULL,
     no_kanji INTEGER NOT NULL,
     priority INTEGER,
+    plain TEXT,
     FOREIGN KEY (entry_id) REFERENCES vocab_entry(id) ON DELETE CASCADE
 );
 
@@ -233,10 +234,12 @@ WITH
     kanji AS (SELECT entry_id, element_id, reading, priority, 0 AS isKana
               FROM vocab_kanji_element
               WHERE reading LIKE '%' || :text || '%'
+                AND entry_id < 1125899906842624
                 AND :includeKanjiReadings),
     kana AS (SELECT entry_id, element_id, reading, priority, 1 AS isKana
              FROM vocab_kana_element
-             WHERE reading LIKE '%' || :text || '%'),
+             WHERE (reading LIKE '%' || :text || '%' OR plain LIKE '%' || :text || '%')
+               AND entry_id < 1125899906842624),
     combined AS (SELECT * FROM kanji UNION SELECT * FROM kana),
     grouped AS (SELECT * FROM combined GROUP BY entry_id ORDER BY element_id)
 SELECT COUNT(*)
@@ -248,10 +251,12 @@ WITH
     kanji AS (SELECT entry_id, element_id, reading, priority, 0 AS isKana
               FROM vocab_kanji_element
               WHERE reading LIKE '%' || :text || '%'
+                AND entry_id < 1125899906842624
                 AND :includeKanjiReadings),
     kana AS (SELECT entry_id, element_id, reading, priority, 1 AS isKana
              FROM vocab_kana_element
-             WHERE reading LIKE '%' || :text || '%'),
+             WHERE (reading LIKE '%' || :text || '%' OR plain LIKE '%' || :text || '%')
+               AND entry_id < 1125899906842624),
     combined AS (SELECT * FROM kanji UNION SELECT * FROM kana),
     grouped AS (SELECT * FROM combined GROUP BY entry_id ORDER BY element_id)
 SELECT *

@@ -102,12 +102,7 @@ val coreModule = module {
 
     single<Json> { Json.Default }
 
-    single<NetworkApi> {
-        DefaultNetworkApi(
-            networkClients = get(),
-            json = Json { ignoreUnknownKeys = true }
-        )
-    }
+    single<NetworkApi> { OfflineNetworkApi() }
 
     factory<FeedbackManager> {
         DefaultFeedbackManager(

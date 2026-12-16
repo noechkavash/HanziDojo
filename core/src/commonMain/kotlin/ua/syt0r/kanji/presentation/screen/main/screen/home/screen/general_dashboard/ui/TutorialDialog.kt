@@ -185,7 +185,7 @@ fun TutorialDialog(
                 modifier = Modifier
                     .verticalScroll(rememberScrollState())
                     .padding(top = 20.dp, bottom = 10.dp)
-                    .heightIn(max = 500.dp),
+                    .heightIn(max = 640.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
 
@@ -201,7 +201,7 @@ fun TutorialDialog(
                     verticalAlignment = Alignment.Top,
                     modifier = Modifier
                         .animateContentSize()
-                        .heightIn(200.dp)
+                        .heightIn(320.dp)
                 ) { pageIndex ->
                     val page = pages[pageIndex]
                     Box(

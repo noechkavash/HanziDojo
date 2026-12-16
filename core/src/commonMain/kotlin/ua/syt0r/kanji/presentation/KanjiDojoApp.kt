@@ -29,6 +29,7 @@ fun KanjiDojoApp(
     AppTheme(
         useDarkTheme = themeManager.isDarkTheme,
         useAmoledTheme = themeManager.isAmoledTheme,
+        useEInkTheme = themeManager.isEInkTheme,
         orientation = orientation
     ) {
         Surface {

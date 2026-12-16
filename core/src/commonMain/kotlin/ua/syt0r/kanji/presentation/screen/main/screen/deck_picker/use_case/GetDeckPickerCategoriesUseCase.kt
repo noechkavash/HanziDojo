@@ -2,7 +2,6 @@ package ua.syt0r.kanji.presentation.screen.main.screen.deck_picker.use_case
 
 import ua.syt0r.kanji.core.app_data.AppDataRepository
 import ua.syt0r.kanji.core.app_data.WordClassification
-import ua.syt0r.kanji.presentation.common.resources.string.StringResolveScope
 import ua.syt0r.kanji.presentation.screen.main.screen.deck_picker.data.DeckPickerCategory
 import ua.syt0r.kanji.presentation.screen.main.screen.deck_picker.data.DeckPickerLetterCategories
 import ua.syt0r.kanji.presentation.screen.main.screen.deck_picker.data.DeckPickerScreenConfiguration
@@ -32,46 +31,32 @@ class DefaultGetDeckPickerCategoriesUseCase(
     private suspend fun getVocabCategories(): List<DeckPickerCategory> {
         return listOf(
             DeckPickerCategory(
-                title = { deckPicker.jltpTitle },
-                description = { deckPicker.jlptDescription(this) },
-                items = WordClassification.JLPT.all.map { jlpt ->
+                title = { deckPicker.hskTitle },
+                description = { deckPicker.hskDescription(this) },
+                items = WordClassification.HSK.all.map { hsk ->
                     VocabDeckPickerDeck(
-                        title = { deckPicker.jlptItem(jlpt.level) },
-                        classification = jlpt,
-                        wordsCount = appDataRepository.getImportDeckWordsCount(jlpt.dbValue)
+                        title = { deckPicker.hskItem(hsk.level) },
+                        classification = hsk,
+                        wordsCount = appDataRepository.getImportDeckWordsCount(hsk.dbValue)
                     )
                 }
             ),
             DeckPickerCategory(
-                title = { deckPicker.vocabOtherTitle },
-                description = { deckPicker.vocabOtherDescription },
-                items = WordClassification.Other.all.zip(vocabOtherTitles).map { (clazz, title) ->
-                    VocabDeckPickerDeck(
-                        title = title,
-                        classification = clazz,
-                        wordsCount = appDataRepository.getImportDeckWordsCount(clazz.dbValue)
+                title = { "Sentence frames" },
+                description = {
+                    androidx.compose.ui.text.AnnotatedString(
+                        "Grammar frames such as 是……的 or 连……都. You see sentences with gaps and write the frame characters in order."
                     )
-                }
+                },
+                items = listOf(
+                    VocabDeckPickerDeck(
+                        title = { "Common frames" },
+                        classification = WordClassification.Frames,
+                        wordsCount = appDataRepository.getImportDeckWordsCount(WordClassification.Frames.dbValue)
+                    )
+                )
             )
         )
-    }
-
-    companion object {
-        private val vocabOtherTitles = listOf<StringResolveScope<String>>(
-            { deckPicker.vocabDeckTitleTime },
-            { deckPicker.vocabDeckTitleWeek },
-            { deckPicker.vocabDeckTitleCommonVerbs },
-            { deckPicker.vocabDeckTitleColors },
-            { deckPicker.vocabDeckTitleRegularFood },
-            { deckPicker.vocabDeckTitleJapaneseFood },
-            { deckPicker.vocabDeckTitleGrammarTerms },
-            { deckPicker.vocabDeckTitleAnimals },
-            { deckPicker.vocabDeckTitleBody },
-            { deckPicker.vocabDeckTitleCommonPlaces },
-            { deckPicker.vocabDeckTitleCities },
-            { deckPicker.vocabDeckTitleTransport }
-        )
-
     }
 
 }

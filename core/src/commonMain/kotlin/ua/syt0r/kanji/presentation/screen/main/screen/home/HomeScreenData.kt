@@ -49,7 +49,7 @@ enum class HomeScreenTab(
         analyticsName = "vocab_dashboard",
         iconContent = {
             Text(
-                text = "語",
+                text = "语",
                 fontSize = 18.textDp,
                 fontWeight = FontWeight.Bold
             )

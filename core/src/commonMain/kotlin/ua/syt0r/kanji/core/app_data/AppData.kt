@@ -31,6 +31,11 @@ interface AppDataRepository {
     suspend fun getCharacterReadingsOfLength(length: Int, limit: Int): List<String>
     suspend fun getData(kanji: String): KanjiData?
 
+    suspend fun getCharacterTemplates(): List<CharacterTemplateData>
+
+    /** Every (character, pinyin reading) pair, most frequent characters first */
+    suspend fun getAllCharacterReadings(): List<Pair<String, String>>
+
     suspend fun getRadicals(): List<RadicalData>
     suspend fun getCharactersWithRadicals(radicals: List<String>): List<String>
     suspend fun getAllRadicalsInCharactersWithSelectedRadicals(radicals: Set<String>): List<String>
@@ -68,6 +73,13 @@ interface AppDataRepository {
     suspend fun getWordSenses(idList: Set<Long>): List<VocabSenseGroup>
 
 }
+
+/** Resampled stroke centerlines used for handwriting recognition ('x,y x,y ...;' per stroke) */
+data class CharacterTemplateData(
+    val character: String,
+    val strokeCount: Int,
+    val template: String
+)
 
 data class ImportDeckWord(
     val id: Long,
@@ -116,27 +128,21 @@ sealed interface WordClassification {
     val dbValue: String
 
     @Serializable
-    data class JLPT(
+    data class HSK(
         val level: Int
     ) : WordClassification {
 
-        override val dbValue: String = "n$level"
+        override val dbValue: String = "h$level"
 
         companion object {
-            val all: List<JLPT> = (5 downTo 1).map { JLPT(it) }
+            val all: List<HSK> = (1..8).map { HSK(it) }
         }
     }
 
+    /** Sentence frames such as 是……的, practised by writing the frame characters into gaps */
     @Serializable
-    data class Other(
-        val index: Int
-    ) : WordClassification {
-
-        override val dbValue: String = "o$index"
-
-        companion object {
-            val all: List<Other> = (1..12).map { Other(it) }
-        }
+    data object Frames : WordClassification {
+        override val dbValue: String = "f"
     }
 
 }

@@ -5,7 +5,6 @@ import ua.syt0r.kanji.core.analytics.AnalyticsManager
 import ua.syt0r.kanji.core.app_data.AppDataRepository
 import ua.syt0r.kanji.core.app_data.Sentence
 import ua.syt0r.kanji.core.app_data.data.CharacterRadical
-import ua.syt0r.kanji.core.app_data.data.ReadingType
 import ua.syt0r.kanji.core.japanese.CharacterClassification
 import ua.syt0r.kanji.core.japanese.CharacterClassifier
 import ua.syt0r.kanji.core.japanese.getKanaInfo
@@ -71,10 +70,7 @@ class InfoLoadLetterStateUseCase(
         val kanjiData = appDataRepository.getData(character)
 
         val readings = appDataRepository.getReadings(character)
-        val onReadings = readings.filter { it.value == ReadingType.ON }
-            .map { it.key }
-        val kunReadings = readings.filter { it.value == ReadingType.KUN }
-            .map { it.key }
+        val pinyinReadings = readings.keys.toList()
 
         val classifications = characterClassifier.get(character)
         val strokes = getStrokes(character)
@@ -87,15 +83,13 @@ class InfoLoadLetterStateUseCase(
             character = character,
             strokes = strokes,
             meanings = appDataRepository.getMeanings(character),
-            on = onReadings,
-            kun = kunReadings,
-            grade = classifications.find { it is CharacterClassification.Grade }
-                ?.let { it as CharacterClassification.Grade }
-                ?.number,
-            jlptLevel = classifications.find { it is CharacterClassification.JLPT }
-                ?.let { it as CharacterClassification.JLPT }
+            on = pinyinReadings,
+            kun = emptyList(),
+            grade = null,
+            jlptLevel = classifications.find { it is CharacterClassification.HSK }
+                ?.let { it as CharacterClassification.HSK }
                 ?.level,
-            frequency = kanjiData?.frequency,
+            frequency = kanjiData?.frequency?.takeIf { it < 10000 },
             radicalsSectionData = KanjiRadicalsSectionData(
                 strokes = strokes,
                 radicals = radicals.map {

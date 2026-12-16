@@ -1,14 +1,17 @@
 package ua.syt0r.kanji.presentation.common.ui.kanji
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.neverEqualPolicy
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -70,6 +73,9 @@ class StrokeInputState(
 
     val internalShowStroke = mutableStateOf(keepLastDrawnStroke)
     val internalPath = mutableStateOf(Path(), neverEqualPolicy())
+    /** Points of the stroke being drawn (in [KanjiSize] units) and their pen width factors */
+    val internalPoints = mutableStateListOf<Offset>()
+    val internalFactors = mutableStateListOf<Float>()
     val internalDrawAreaSize = mutableStateOf(0)
 
     fun hideStroke() {
@@ -99,41 +105,60 @@ fun StrokeInput(
             .then(ExcludeNavigationGesturesModifier)
             .onGloballyPositioned { state.internalDrawAreaSize.value = it.size.height }
             .pointerInput(Unit) {
-                detectDragGestures(
-                    onDragStart = {
-                        val areaSize = state.internalDrawAreaSize.value
-                        state.internalPath.value = Path().apply {
-                            moveTo(
-                                it.x / areaSize * KanjiSize,
-                                it.y / areaSize * KanjiSize
-                            )
-                        }
-                        state.internalShowStroke.value = true
-                    },
-                    onDrag = { _, dragAmount ->
-                        val areaSize = state.internalDrawAreaSize.value
-                        state.internalPath.value = state.internalPath.value.apply {
-                            relativeLineTo(
-                                dragAmount.x / areaSize * KanjiSize,
-                                dragAmount.y / areaSize * KanjiSize
-                            )
-                        }
-                    },
-                    onDragEnd = {
-                        onUserPathDrawn(state.internalPath.value)
-                        if (!state.keepLastDrawnStroke) {
-                            state.internalShowStroke.value = false
-                        }
+                // Records from the first touch (no touch-slop delay) and keeps the extra samples
+                // the system batches on fast strokes; the trail is smoothed and its width follows
+                // the finger speed.
+                awaitEachGesture {
+                    val down = awaitFirstDown(requireUnconsumed = false)
+                    down.consume()
+                    val area = state.internalDrawAreaSize.value.toFloat().coerceAtLeast(1f)
+                    val width = TrailWidthTracker()
+                    val raw = mutableListOf<Offset>()
+
+                    fun add(position: Offset, time: Long) {
+                        val point = Offset(position.x / area * KanjiSize, position.y / area * KanjiSize)
+                        raw.add(point)
+                        state.internalPoints.add(point)
+                        state.internalFactors.add(width.next(position, time))
                     }
-                )
+
+                    state.internalPoints.clear()
+                    state.internalFactors.clear()
+                    state.internalShowStroke.value = true
+                    add(down.position, down.uptimeMillis)
+
+                    while (true) {
+                        val event = awaitPointerEvent()
+                        val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                        change.historical.forEach { add(it.position, it.uptimeMillis) }
+                        add(change.position, change.uptimeMillis)
+                        change.consume()
+                        if (!change.pressed) break
+                    }
+
+                    val minX = raw.minOf { it.x }; val maxX = raw.maxOf { it.x }
+                    val minY = raw.minOf { it.y }; val maxY = raw.maxOf { it.y }
+                    val moved = maxOf(maxX - minX, maxY - minY) > 1.5f     // ignore plain taps
+
+                    if (moved) {
+                        val path = smoothPathOf(raw)
+                        state.internalPath.value = path
+                        onUserPathDrawn(path)
+                    }
+                    if (!state.keepLastDrawnStroke || !moved) {
+                        state.internalShowStroke.value = false
+                    }
+                }
             }
     ) {
-        if (state.internalShowStroke.value) {
+        if (state.internalShowStroke.value && state.internalPoints.isNotEmpty()) {
+            val scale = size.maxDimension / KanjiSize
             clipRect {
-                drawKanjiStroke(
-                    path = state.internalPath.value,
-                    color = color,
-                    width = stokeWidth
+                drawSmoothTrail(
+                    points = state.internalPoints.map { it * scale },
+                    factors = state.internalFactors.toList(),
+                    baseWidth = stokeWidth * scale,
+                    color = color
                 )
             }
         }

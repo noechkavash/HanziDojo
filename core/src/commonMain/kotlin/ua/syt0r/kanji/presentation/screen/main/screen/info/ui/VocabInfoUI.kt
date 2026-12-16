@@ -240,7 +240,7 @@ private fun VocabReadingSection(word: JapaneseWord) {
                 },
                 colors = ButtonDefaults.neutralTextButtonColors()
             ) {
-                Text("Jisho", Modifier.padding(end = 8.dp))
+                Text("MDBG", Modifier.padding(end = 8.dp))
                 Icon(painterResource(Res.drawable.baseline_open_in_new_24), null)
             }
         }

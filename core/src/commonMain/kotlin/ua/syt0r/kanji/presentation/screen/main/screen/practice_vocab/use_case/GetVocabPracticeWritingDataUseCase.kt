@@ -65,7 +65,8 @@ class DefaultGetVocabPracticeWritingDataUseCase(
                         character = character,
                         strokeEvaluator = strokeEvaluator,
                         strokes = parseKanjiStrokes(strokes),
-                        configuration = CharacterWriterConfiguration.CharacterInput
+                        // Stroke-by-stroke input: each stroke is checked against the character shape immediately
+                        configuration = CharacterWriterConfiguration.StrokeInput(isStudyMode = false)
                     )
                 }
                 character to characterWriterData

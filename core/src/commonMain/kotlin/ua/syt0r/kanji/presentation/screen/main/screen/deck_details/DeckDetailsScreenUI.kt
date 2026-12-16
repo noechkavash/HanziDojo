@@ -56,6 +56,8 @@ import ua.syt0r.kanji.presentation.common.ExtraListSpacerState
 import ua.syt0r.kanji.presentation.common.MultiplatformBackHandler
 import ua.syt0r.kanji.presentation.common.ScreenLetterPracticeType
 import ua.syt0r.kanji.presentation.common.ScreenVocabPracticeType
+import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.dashboard_common.VocabPracticeTypeMenu
+import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.dashboard_common.rememberVocabQuizSelection
 import ua.syt0r.kanji.presentation.common.rememberExtraListSpacerState
 import ua.syt0r.kanji.presentation.common.resources.icon.ExtraIcons
 import ua.syt0r.kanji.presentation.common.resources.icon.RadioButtonChecked
@@ -520,18 +522,30 @@ fun DeckDetailsConfigurationRow(
             .padding(horizontal = 20.dp)
     ) {
 
-        FilterChip(
-            selected = true,
-            onClick = {
-                val practiceTypes = ScreenVocabPracticeType.entries
-                val newPracticeTypeOrdinal =
-                    (configuration.practiceType.ordinal + 1) % practiceTypes.size
-                val newPracticeType = practiceTypes[newPracticeTypeOrdinal]
-                onConfigurationUpdate(configuration.copy(practiceType = newPracticeType))
-            },
-            modifier = Modifier.wrapContentSize(Alignment.CenterStart),
-            label = { Text(resolveString(configuration.practiceType.titleResolver)) },
-        )
+        var showPracticeTypeMenu by remember { mutableStateOf(false) }
+        val quiz = rememberVocabQuizSelection()
+        Box {
+            FilterChip(
+                selected = true,
+                onClick = { showPracticeTypeMenu = true },
+                modifier = Modifier.wrapContentSize(Alignment.CenterStart),
+                label = {
+                    val label = resolveString(configuration.practiceType.titleResolver)
+                    Text(
+                        if (configuration.practiceType == ScreenVocabPracticeType.Flashcard) label
+                        else "$label · ${quiz.summary}"
+                    )
+                },
+            )
+            VocabPracticeTypeMenu(
+                expanded = showPracticeTypeMenu,
+                onDismissRequest = { showPracticeTypeMenu = false },
+                selectedType = configuration.practiceType,
+                pendingTypes = emptySet(),
+                quiz = quiz,
+                onSelect = { type -> onConfigurationUpdate(configuration.copy(practiceType = type)) }
+            )
+        }
 
         SrsFilterChip(
             filterConfiguration = configuration.filterConfiguration,

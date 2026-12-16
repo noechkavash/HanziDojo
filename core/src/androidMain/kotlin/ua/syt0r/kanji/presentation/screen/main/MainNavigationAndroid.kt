@@ -1,6 +1,12 @@
 package ua.syt0r.kanji.presentation.screen.main
 
 import android.net.Uri
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import ua.syt0r.kanji.presentation.common.theme.LocalEInk
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -35,10 +41,15 @@ actual fun rememberMainNavigationState(): MainNavigationState {
 actual fun MainNavigation(state: MainNavigationState) {
     state as AndroidMainNavigationState
 
+    val animate = !LocalEInk.current
     NavHost(
         navController = state.navHostController,
         startDestination = state.getRoute(state.defaultDestination::class),
-        modifier = Modifier.fillMaxSize()
+        modifier = Modifier.fillMaxSize(),
+        enterTransition = { if (animate) fadeIn(tween(700)) else EnterTransition.None },
+        exitTransition = { if (animate) fadeOut(tween(700)) else ExitTransition.None },
+        popEnterTransition = { if (animate) fadeIn(tween(700)) else EnterTransition.None },
+        popExitTransition = { if (animate) fadeOut(tween(700)) else ExitTransition.None }
     ) {
         state.applyDestinations(this)
     }

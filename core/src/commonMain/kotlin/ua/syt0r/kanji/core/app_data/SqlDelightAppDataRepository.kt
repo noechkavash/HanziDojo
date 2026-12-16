@@ -56,6 +56,16 @@ class SqlDelightAppDataRepository(
         }
     }
 
+    override suspend fun getCharacterTemplates(): List<CharacterTemplateData> = lettersQuery {
+        getAllCharacterTemplates().executeAsList().map {
+            CharacterTemplateData(it.character, it.stroke_count.toInt(), it.template)
+        }
+    }
+
+    override suspend fun getAllCharacterReadings(): List<Pair<String, String>> = lettersQuery {
+        getAllCharacterReadings().executeAsList().map { it.kanji to it.reading }
+    }
+
     override suspend fun getMeanings(kanji: String): List<String> = lettersQuery {
         getKanjiMeanings(kanji).executeAsList()
     }
@@ -114,14 +124,14 @@ class SqlDelightAppDataRepository(
 
 
     override suspend fun getWordsWithTextCount(text: String): Int = vocabQuery {
-        getCountOfVocabReadingsWithText(text = text, includeKanjiReadings = true).executeAsOne()
+        getCountOfVocabReadingsWithText(text = normalizeSearchText(text), includeKanjiReadings = true).executeAsOne()
             .toInt()
     }
 
     override suspend fun getWordsWithText(
         text: String, offset: Int, limit: Int
     ): List<JapaneseWord> = vocabQuery {
-        getVocabReadingsWithText(text, true, offset.toLong(), limit.toLong())
+        getVocabReadingsWithText(normalizeSearchText(text), true, offset.toLong(), limit.toLong())
             .executeAsList()
             .map { element ->
                 getWord(
@@ -219,7 +229,7 @@ class SqlDelightAppDataRepository(
     }
 
     override suspend fun getKanaWordsWithTextCount(text: String): Int = vocabQuery {
-        getCountOfVocabReadingsWithText(text = text, includeKanjiReadings = false).executeAsOne()
+        getCountOfVocabReadingsWithText(text = normalizeSearchText(text), includeKanjiReadings = false).executeAsOne()
             .toInt()
     }
 
@@ -470,4 +480,15 @@ class SqlDelightAppDataRepository(
 
     }
 
+}
+
+/**
+ * Latin-letter input is treated as pinyin typed without tones ("douyin", "dou yin", "nv"):
+ * lower-cased, with spaces and apostrophes removed. Hanzi input is left untouched.
+ */
+internal fun normalizeSearchText(text: String): String {
+    val t = text.trim()
+    return if (t.isNotEmpty() && t.all { it in 'a'..'z' || it in 'A'..'Z' || it == ' ' || it == '\'' || it == 'ü' }) {
+        t.lowercase().replace(" ", "").replace("'", "").replace("ü", "v")
+    } else t
 }

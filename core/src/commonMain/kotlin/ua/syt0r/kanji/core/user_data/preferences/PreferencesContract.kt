@@ -76,6 +76,14 @@ interface PreferencesContract {
         val vocabFlashcardMeaningInFront: SuspendedProperty<Boolean>
         val vocabReadingPickerShowMeaning: SuspendedProperty<Boolean>
         val vocabWritingShowKanaReading: SuspendedProperty<Boolean>
+        /** Reading quiz with 3 blanks: show all option columns at once (true) or one set after another */
+        val vocabQuizAdjacentOptions: SuspendedProperty<Boolean>
+        /** 0 = slow, 1 = normal, 2 = fast */
+        val vocabQuizSweepSpeed: SuspendedProperty<Int>
+        /** Word practice quiz types that can be combined */
+        val vocabQuizDraw: SuspendedProperty<Boolean>
+        val vocabQuizPinyin: SuspendedProperty<Boolean>
+        val vocabQuizCharacters: SuspendedProperty<Boolean>
 
     }
 
@@ -85,7 +93,7 @@ enum class PreferencesNewCardsOrder { First, Last, Mixed }
 enum class PreferencesLetterPracticeType { Writing, Reading }
 enum class PreferencesLetterSortOption { AddOrder, Frequency, Name, ReviewTime }
 enum class PreferencesDeckDetailsLetterLayout { Character, Groups }
-enum class PreferencesTheme { System, Light, Dark, Amoled }
+enum class PreferencesTheme { System, Light, Dark, Amoled, EInk, EInkInverted }
 enum class PreferencesLetterPracticeWritingInputMode { Stroke, Character }
 enum class PreferencesVocabPracticeType { Flashcard, ReadingPicker, Writing }
 enum class PreferencesDefaultHomeTab { GeneralDashboard, Letters, Vocab }

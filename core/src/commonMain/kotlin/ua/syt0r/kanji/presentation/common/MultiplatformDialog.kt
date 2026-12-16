@@ -29,6 +29,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
+import ua.syt0r.kanji.presentation.common.theme.einkBorder
 
 @Composable
 fun MultiplatformDialog(
@@ -44,7 +45,8 @@ fun MultiplatformDialog(
                 modifier = Modifier
                     .width(360.dp)
                     .clip(MaterialTheme.shapes.large),
-                color = containerColor
+                color = containerColor,
+                border = einkBorder()
             ) {
                 content()
             }

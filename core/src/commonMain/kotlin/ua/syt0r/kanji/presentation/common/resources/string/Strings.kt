@@ -21,7 +21,6 @@ fun <T> resolveString(resolveScope: StringResolveScope<T>): T {
 
 fun getStrings(): Strings {
     return when (Locale.current.language) {
-        "ja" -> JapaneseStrings
         else -> EnglishStrings
     }
 }
@@ -61,7 +60,6 @@ interface Strings {
     val tutorialDialog: TutorialDialogStrings
     val alternativeDialog: AlternativeDialogStrings
 
-    val reminderDialog: ReminderDialogStrings
     val about: AboutStrings
     val backup: BackupStrings
     val feedback: FeedbackStrings
@@ -85,7 +83,6 @@ interface Strings {
     val urlPickerMessage: String
     val urlPickerErrorMessage: String
 
-    val reminderNotification: ReminderNotificationStrings
 
 }
 
@@ -320,10 +317,11 @@ interface SettingsStrings {
     val themeLight: String
     val themeDark: String
     val themeAmoled: String
+    val themeNormal: String
+    val themeEInk: String
+    val themeEInkInverted: String
+    val themeNormalStyle: String
 
-    val reminderTitle: String
-    val reminderEnabled: String
-    val reminderDisabled: String
     val defaultTab: String
     val feedbackTitle: String
     val account: String
@@ -333,16 +331,6 @@ interface SettingsStrings {
 
     val pickerDialogCancel: String
     val pickerDialogApply: String
-}
-
-interface ReminderDialogStrings {
-    val title: String
-    val noPermissionLabel: String
-    val noPermissionButton: String
-    val enabledLabel: String
-    val timeLabel: String
-    val cancelButton: String
-    val applyButton: String
 }
 
 interface AboutStrings {
@@ -375,53 +363,12 @@ interface DeckPickerStrings {
     val title: String
 
     val customDeckButton: String
-    val kanaTitle: String
-    val kanaDescription: (urlColor: Color) -> AnnotatedString
-    val hiragana: String
-    val katakana: String
 
-    val jltpTitle: String
-    val jlptDescription: StringResolveScope<AnnotatedString>
-    val jlptItem: (level: Int) -> String
-
-    val gradeTitle: String
-    val gradeDescription: (urlColor: Color) -> AnnotatedString
-
-    fun getGradeItem(grade: Int): String {
-        return when {
-            grade <= 6 -> gradeItemNumbered(grade)
-            grade == 8 -> gradeItemSecondary
-            grade == 9 -> gradeItemNames
-            grade == 10 -> gradeItemNamesVariants
-            else -> throw IllegalStateException("Unexpected grade $grade")
-        }
-    }
-
-    val gradeItemNumbered: (Int) -> String
-    val gradeItemSecondary: String
-    val gradeItemNames: String
-    val gradeItemNamesVariants: String
-
-    val wanikaniTitle: String
-    val wanikaniDescription: (urlColor: Color) -> AnnotatedString
-    val wanikaniItem: (Int) -> String
+    val hskTitle: String
+    val hskDescription: StringResolveScope<AnnotatedString>
+    val hskItem: (level: Int) -> String
 
     val vocabDeckItemWordsCountLabel: (words: Int) -> String
-
-    val vocabOtherTitle: String
-    val vocabOtherDescription: AnnotatedString
-    val vocabDeckTitleTime: String
-    val vocabDeckTitleWeek: String
-    val vocabDeckTitleCommonVerbs: String
-    val vocabDeckTitleColors: String
-    val vocabDeckTitleRegularFood: String
-    val vocabDeckTitleJapaneseFood: String
-    val vocabDeckTitleGrammarTerms: String
-    val vocabDeckTitleAnimals: String
-    val vocabDeckTitleBody: String
-    val vocabDeckTitleCommonPlaces: String
-    val vocabDeckTitleCities: String
-    val vocabDeckTitleTransport: String
 
 }
 
@@ -609,14 +556,5 @@ interface InfoScreenStrings {
     val gradeMessage: (grade: Int) -> String
     val jlptMessage: (level: Int) -> String
     val frequencyMessage: (frequency: Int) -> String
-}
-
-interface ReminderNotificationStrings {
-    val channelName: String
-    val title: String
-    val noDetailsMessage: String
-    val newOnlyMessage: (Int) -> String
-    val dueOnlyMessage: (Int) -> String
-    val message: (Int, Int) -> String
 }
 

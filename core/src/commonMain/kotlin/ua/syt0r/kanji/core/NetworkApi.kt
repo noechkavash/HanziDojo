@@ -296,3 +296,25 @@ class DefaultNetworkApi(
     }
 
 }
+
+/** Hanzi Dojo has no servers: every request fails immediately without touching the network. */
+class OfflineNetworkApi : NetworkApi {
+
+    private fun <T> offline(): Result<T> = Result.failure(UnsupportedOperationException("Offline app"))
+
+    override suspend fun getUserInfo() = offline<ApiUserInfo>()
+    override suspend fun getUserId() = offline<String>()
+    override suspend fun getSyncDataInfo() = offline<SubscriptionResponse<ApiSyncDataInfo>>()
+    override suspend fun getSyncData() = offline<SubscriptionResponse<ByteReadChannel>>()
+    override suspend fun updateSyncData(
+        syncDataInfo: ApiSyncDataInfo,
+        channelProvider: ChannelProvider
+    ) = offline<SubscriptionResponse<Unit>>()
+    override suspend fun postFeedback(data: FeedbackApiData) = offline<Unit>()
+    override suspend fun postDonationPurchase(data: DonationPurchaseApiData) = offline<Unit>()
+    override suspend fun getDonations() = offline<List<ApiDonation>>()
+    override suspend fun postSubscription(purchaseJson: String) = offline<Unit>()
+    override suspend fun postTextAnalysisRequest(request: ApiTextAnalysisRequest) =
+        offline<SubscriptionResponse<ApiTextAnalysisResponse>>()
+
+}

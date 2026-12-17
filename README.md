@@ -31,5 +31,8 @@ The Chinese dictionary database is bundled at `core/src/commonMain/composeResour
 
 See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for all data licences.
 
+## Note
+Parts of this app were built with the help of Claude Code, particularly the design. I have no design experience, and Python is the only language I can code in currently.
+
 ## Licence
 GPL-3.0, the same licence as Kanji Dojo - see [LICENSE](LICENSE). Because this is a derivative work, the full source must remain available under the GPL.
